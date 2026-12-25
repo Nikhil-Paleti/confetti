@@ -30,6 +30,10 @@ describe("celebration schedule and priority", () => {
     [2027, 1, 3, "snow"],
     [2027, 1, 10, "snow"],
     [2027, 1, 11, undefined],
+    [2027, 1, 13, undefined],
+    [2027, 1, 14, "sankranti"],
+    [2027, 1, 15, "sankranti"],
+    [2027, 1, 16, undefined],
     [2027, 6, 15, undefined],
     [2027, 11, 22, "snow"],
   ])("picks %s-%s-%s -> %s", (y, m, d, expected) => {

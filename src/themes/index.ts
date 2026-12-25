@@ -38,6 +38,16 @@ export interface ThemeEntry {
  */
 export const themes: ThemeEntry[] = [
   {
+    id: "sankranti",
+    name: "Makar Sankranti / Pongal",
+    greeting: "Happy Sankranti!",
+    when: "Jan 14 – Jan 15",
+    accent: "#f97316",
+    calendarOrder: 2,
+    runsOn: schedule.sankranti,
+    load: () => import("./sankranti").then((m) => m.sankranti),
+  },
+  {
     id: "new-year",
     name: "New Year",
     greeting: "Happy New Year!",
@@ -53,7 +63,7 @@ export const themes: ThemeEntry[] = [
     greeting: "Happy holidays!",
     when: "Nov – Jan 10",
     accent: "#38bdf8",
-    calendarOrder: 2,
+    calendarOrder: 13,
     runsOn: schedule.snow,
     load: () => import("./snow").then((m) => m.snow),
   },

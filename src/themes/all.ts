@@ -1,5 +1,6 @@
 import type { Theme } from ".";
 import { newYear } from "./new-year";
+import { sankranti } from "./sankranti";
 import { snow } from "./snow";
 
 /**
@@ -9,5 +10,6 @@ import { snow } from "./snow";
  */
 export const allThemes: Readonly<Record<string, Theme>> = {
   "new-year": newYear,
+  sankranti,
   snow,
 };
