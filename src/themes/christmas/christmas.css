@@ -1,0 +1,382 @@
+/* Cozy bottom-edge Christmas scene: snow horizon, left corner tree with
+   presents, trotting Rudolph sleigh looping left-to-right behind the floor
+   signpost, and sparse quiet snow blended cleanly over the page. */
+.confetti-xmas {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  overflow: hidden;
+  pointer-events: none;
+  animation: confetti-xmas-show 0.55s ease-out;
+}
+
+.confetti-xmas-snow {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+[data-theme="dark"] .confetti-xmas-snow {
+  mix-blend-mode: screen;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .confetti-xmas-snow {
+    mix-blend-mode: screen;
+  }
+}
+
+.confetti-xmas-snow i {
+  --size: calc(3px + 3px * var(--near));
+  position: absolute;
+  top: -8px;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: light-dark(#c5c8d0, #4b5563);
+  opacity: calc(0.45 + 0.45 * var(--near));
+  animation:
+    confetti-xmas-fall calc(34s - 14s * var(--near)) var(--start) linear
+      infinite,
+    confetti-xmas-sway 4.5s var(--start) ease-in-out infinite alternate;
+}
+
+/* Whisper-thin frosted snow horizon grounding the tree, sleigh, and signpost */
+.confetti-xmas-ground {
+  position: absolute;
+  inset: auto 0 0;
+  height: 8px;
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    light-dark(#d8e6f5, #293548),
+    light-dark(rgba(232, 242, 252, 0.72), rgba(41, 53, 72, 0.35))
+  );
+  border-top: 1px solid
+    light-dark(rgba(255, 255, 255, 0.85), rgba(148, 179, 216, 0.22));
+}
+
+/* Looping reindeer & sleigh parade passing behind the bottom-right signpost */
+.confetti-xmas-parade {
+  position: absolute;
+  left: 0;
+  bottom: 2px;
+  width: clamp(134px, 12.5vw, 178px);
+  z-index: 2;
+  will-change: transform;
+  animation: confetti-xmas-loop 21s linear infinite;
+}
+
+.confetti-xmas-parade-inner {
+  transform-origin: center bottom;
+}
+
+.confetti-xmas-parade-inner.hop {
+  animation: confetti-xmas-hop 0.55s cubic-bezier(0.22, 0.85, 0.36, 1);
+}
+
+.confetti-xmas-parade svg,
+.confetti-xmas-tree svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Corner decorated Christmas tree with wrapped presents */
+.confetti-xmas-tree {
+  position: absolute;
+  left: clamp(10px, 2.4vw, 38px);
+  bottom: -2px;
+  width: clamp(68px, 7.6vw, 94px);
+  z-index: 3;
+  transform-origin: bottom center;
+}
+
+.confetti-xmas-tree.shimmer {
+  animation: confetti-xmas-rustle 0.6s ease-out;
+}
+
+.confetti-xmas-tree.shimmer .xmas-orb,
+.confetti-xmas-tree.shimmer .xmas-star-glow {
+  filter: brightness(1.35);
+}
+
+/* Adaptive light/dark artwork colors */
+.xmas-antler {
+  stroke: light-dark(#7c4b27, #c28554);
+}
+
+.xmas-reins {
+  stroke: light-dark(#9a6520, #f5c342);
+}
+
+.xmas-snow-mound {
+  fill: light-dark(#e2eefb, #36455c);
+}
+
+.xmas-snow-tip {
+  fill: light-dark(#f4f9ff, #cbdcf8);
+}
+
+/* Gentle living animations */
+.xmas-leg {
+  transform-box: fill-box;
+  transform-origin: top center;
+}
+
+.xmas-leg-a {
+  animation: confetti-xmas-trot-a 0.56s ease-in-out infinite alternate;
+}
+
+.xmas-leg-b {
+  animation: confetti-xmas-trot-b 0.56s ease-in-out infinite alternate;
+}
+
+.xmas-deer {
+  animation: confetti-xmas-bounce 0.56s ease-in-out infinite alternate;
+}
+
+.xmas-cargo {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: confetti-xmas-bounce 0.56s 0.14s ease-in-out infinite alternate;
+}
+
+.xmas-scarf {
+  transform-box: fill-box;
+  transform-origin: right center;
+  animation: confetti-xmas-scarf 0.72s ease-in-out infinite alternate;
+}
+
+.xmas-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: confetti-xmas-blink 5s infinite;
+}
+
+.xmas-nose-glow {
+  animation: confetti-xmas-pulse 1.9s ease-in-out infinite alternate;
+}
+
+.xmas-star-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: confetti-xmas-star 2.6s ease-in-out infinite alternate;
+}
+
+.xmas-orb {
+  transition: filter 0.25s ease;
+}
+
+.xmas-orb.o1 {
+  animation: confetti-xmas-twinkle 2.4s ease-in-out infinite alternate;
+}
+
+.xmas-orb.o2 {
+  animation: confetti-xmas-twinkle 2.9s 0.8s ease-in-out infinite alternate;
+}
+
+.xmas-orb.o3 {
+  animation: confetti-xmas-twinkle 2.2s 1.5s ease-in-out infinite alternate;
+}
+
+.xmas-puff {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.xmas-puff.p1 {
+  animation: confetti-xmas-puff 1.4s ease-out infinite;
+}
+
+.xmas-puff.p2 {
+  animation: confetti-xmas-puff 1.6s 0.5s ease-out infinite;
+}
+
+.xmas-puff.p3 {
+  animation: confetti-xmas-puff 1.3s 0.9s ease-out infinite;
+}
+
+@media (max-width: 560px) {
+  .confetti-xmas-tree {
+    left: 6px;
+    width: 58px;
+  }
+  .confetti-xmas-parade {
+    width: 118px;
+    animation-duration: 13s;
+  }
+  .confetti-xmas-ground {
+    height: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-xmas-snow {
+    display: none;
+  }
+  .confetti-xmas,
+  .confetti-xmas * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .confetti-xmas-parade {
+    left: clamp(78px, 10vw, 140px);
+    transform: none;
+  }
+}
+
+@media print {
+  .confetti-xmas {
+    display: none !important;
+  }
+}
+
+@keyframes confetti-xmas-show {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes confetti-xmas-fall {
+  to {
+    transform: translateY(calc(100vh + 16px));
+  }
+}
+
+@keyframes confetti-xmas-sway {
+  to {
+    translate: 20px;
+  }
+}
+
+@keyframes confetti-xmas-loop {
+  from {
+    transform: translateX(-195px);
+  }
+  to {
+    transform: translateX(calc(100vw + 35px));
+  }
+}
+
+@keyframes confetti-xmas-trot-a {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(15deg);
+  }
+}
+
+@keyframes confetti-xmas-trot-b {
+  from {
+    transform: rotate(15deg);
+  }
+  to {
+    transform: rotate(-16deg);
+  }
+}
+
+@keyframes confetti-xmas-bounce {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-1.8px);
+  }
+}
+
+@keyframes confetti-xmas-scarf {
+  from {
+    transform: rotate(-6deg) scaleX(0.95);
+  }
+  to {
+    transform: rotate(10deg) scaleX(1.05);
+  }
+}
+
+@keyframes confetti-xmas-blink {
+  96%,
+  100% {
+    transform: scaleY(1);
+  }
+  98% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes confetti-xmas-pulse {
+  from {
+    opacity: 0.22;
+  }
+  to {
+    opacity: 0.56;
+  }
+}
+
+@keyframes confetti-xmas-star {
+  from {
+    opacity: 0.22;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 0.52;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes confetti-xmas-twinkle {
+  from {
+    opacity: 0.78;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes confetti-xmas-puff {
+  0% {
+    opacity: 0.65;
+    transform: translate(0, 0) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-12px, -6px) scale(1.4);
+  }
+}
+
+@keyframes confetti-xmas-hop {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  38% {
+    transform: translateY(-18px) rotate(-4deg);
+  }
+  70% {
+    transform: translateY(-2px) rotate(1.5deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes confetti-xmas-rustle {
+  0% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(3.2deg);
+  }
+  55% {
+    transform: rotate(-2.4deg);
+  }
+  80% {
+    transform: rotate(1.1deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
