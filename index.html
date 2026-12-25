@@ -2,27 +2,169 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>confetti</title>
-    <style>
-      :root {
-        color-scheme: light dark;
-        font-family: system-ui, sans-serif;
-      }
-      body {
-        max-width: 36rem;
-        margin: 4rem auto;
-        padding: 0 1.5rem;
-      }
-    </style>
-    <script type="module" src="/src/v1.ts"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>confetti — Holiday themes for websites and apps</title>
+    <meta
+      name="description"
+      content="Drop one script tag into any website to celebrate holidays with handcrafted, lightweight, CSP-safe interactive themes."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231c1917'/%3E%3Cpath fill='%23f59e0b' d='M16 5l2.6 6.8L26 14l-7.4 2.2L16 23l-2.6-6.8L6 14l7.4-2.2z'/%3E%3Ccircle cx='24' cy='8' r='2.2' fill='%23ec4899'/%3E%3Ccircle cx='8' cy='24' r='2' fill='%2338bdf8'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/showcase/showcase.css" />
+    <script type="module" src="/src/showcase/main.ts"></script>
   </head>
   <body>
-    <h1>confetti</h1>
-    <p>
-      Holiday themes for websites and apps, in one line. This page shows today's
-      theme. The line is in the
-      <a href="https://github.com/Nikhil-Paleti/confetti">README</a>.
-    </p>
+    <header class="topbar">
+      <a class="wordmark" href="./">confetti</a>
+      <nav class="topbar-actions" aria-label="Preview controls">
+        <button id="theme-toggle" class="btn-ghost" type="button">
+          Dark mode
+        </button>
+        <button id="stop-theme" class="btn-ghost" type="button">
+          Turn off
+        </button>
+        <a
+          class="btn-ghost"
+          href="https://github.com/Nikhil-Paleti/confetti"
+          target="_blank"
+          rel="noreferrer"
+        >
+          GitHub
+        </a>
+      </nav>
+    </header>
+
+    <main class="shell">
+      <section class="hero">
+        <h1>Holiday themes for websites and apps, in one line.</h1>
+        <p class="lead">
+          Handcrafted celebrations that activate automatically on their own
+          days—lightweight, CSP-safe, and designed to stay out of your visitors'
+          way.
+        </p>
+
+        <div class="now-bar" aria-live="polite">
+          <div class="now-meta">
+            <span id="now-swatch" class="swatch" aria-hidden="true"></span>
+            <div>
+              <div class="now-label" id="now-status">Previewing</div>
+              <div class="now-title">
+                <strong id="now-name">None</strong>
+                <span id="now-greeting" class="now-greeting"></span>
+              </div>
+            </div>
+          </div>
+          <div class="now-controls">
+            <button
+              id="prev-theme"
+              class="btn-step"
+              type="button"
+              aria-label="Previous celebration"
+            >
+              Prev
+            </button>
+            <button
+              id="next-theme"
+              class="btn-step"
+              type="button"
+              aria-label="Next celebration"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+
+        <div class="embed-box">
+          <div class="embed-header">
+            <span class="embed-label">Add to your &lt;head&gt;</span>
+            <button id="copy-embed" class="btn-copy" type="button">
+              Copy snippet
+            </button>
+          </div>
+          <pre><code id="embed-code">&lt;script type="module" src="https://nikhil-paleti.github.io/confetti/v1.js"&gt;&lt;/script&gt;</code></pre>
+          <p class="embed-tip">
+            Preview any celebration on your own site anytime with
+            <code id="preview-param">?confetti=new-year</code>, or silence it
+            with <code>?confetti=off</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="calendar-section" aria-labelledby="calendar-heading">
+        <div class="section-head">
+          <h2 id="calendar-heading">Celebrations</h2>
+          <p>
+            Click any celebration to preview it live right here. Shorter
+            holidays automatically override longer seasons they fall inside.
+          </p>
+        </div>
+        <div id="calendar-grid" class="calendar-grid"></div>
+      </section>
+
+      <section class="playground" aria-labelledby="playground-heading">
+        <div class="section-head">
+          <h2 id="playground-heading">Try interacting &amp; scrolling</h2>
+          <p>
+            Every celebration respects light &amp; dark mode, reduced motion,
+            printing, and strict Content-Security-Policy headers.
+          </p>
+        </div>
+        <div class="playground-grid">
+          <article class="note">
+            <h3>New Year fireworks</h3>
+            <p>
+              Click anywhere in open space on the page to launch a shell
+              straight to your cursor. Switch between light and dark mode above
+              to see both calibrated palettes—weeping willows, 3D
+              chrysanthemums, double rings, and crackling palms.
+            </p>
+            <div class="sample-actions">
+              <button id="sample-cycle" class="btn-solid" type="button">
+                Switch celebration
+              </button>
+              <button id="sample-today" class="btn-ghost" type="button">
+                Show today's theme
+              </button>
+            </div>
+          </article>
+          <article class="note">
+            <h3>Snow season</h3>
+            <p>
+              Sweep your mouse along the bottom edge to brush the snow pile
+              aside and watch the four characters settle into the drift. Scroll
+              down so text or buttons reach the corners and they'll politely
+              duck out of sight.
+            </p>
+            <p class="footnote">
+              On ordinary days, <code>v1.js</code> loads less than 1 KB and
+              leaves the page untouched. Each celebration loads only on its own
+              days.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Zero runtime dependencies. View source on
+        <a
+          href="https://github.com/Nikhil-Paleti/confetti"
+          target="_blank"
+          rel="noreferrer"
+        >
+          GitHub
+        </a>
+        .
+      </p>
+    </footer>
   </body>
 </html>

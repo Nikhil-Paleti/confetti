@@ -1,0 +1,43 @@
+import type { Theme } from "..";
+import { schedule } from "../schedule";
+import baseCss from "../shared/base.css?raw";
+import { startFireworks, type RGB } from "../shared/fireworks";
+
+// Jewel-toned pigments that stay vivid and crisp on bright paper backgrounds.
+const LIGHT_COLORS: readonly RGB[] = [
+  [217, 119, 6], // burnished gold
+  [225, 29, 72], // crimson rose
+  [37, 99, 235], // royal cobalt
+  [124, 58, 237], // deep violet
+  [234, 88, 12], // warm copper
+];
+
+// Luminous champagne & sparkler hues that glow vibrantly against dark backgrounds.
+const DARK_COLORS: readonly RGB[] = [
+  [254, 230, 96], // champagne gold
+  [255, 168, 76], // warm amber
+  [255, 128, 184], // luminous rose
+  [96, 210, 255], // electric sky
+  [255, 242, 198], // pearl starlight
+];
+
+function start(): () => void {
+  const fw = startFireworks({
+    lightColors: LIGHT_COLORS,
+    darkColors: DARK_COLORS,
+    intervalMs: 2200,
+  });
+  document.body.append(fw.canvas);
+  return fw.stop;
+}
+
+export const newYear: Theme = {
+  id: "new-year",
+  name: "New Year",
+  greeting: "Happy New Year!",
+  when: "Dec 31 – Jan 2",
+  accent: "#eab308",
+  runsOn: schedule.newYear,
+  css: baseCss,
+  start,
+};

@@ -1,21 +1,62 @@
-import { snow } from "./snow";
+import { schedule } from "./schedule";
 
 export interface Theme {
+  /** URL-safe slug (e.g. "new-year", "snow"), used by ?confetti=<id>. */
+  id: string;
   /** What is being celebrated. */
   name: string;
   /** What to wish people for it. */
   greeting: string;
+  /** Short date summary shown in the showcase calendar. */
+  when: string;
+  /** Accent color hex used by the showcase. */
+  accent: string;
   /** Whether it runs on this day, by the visitor's clock. */
   runsOn(day: Date): boolean;
   /** Its styles. */
   css: string;
-  /** Puts it on the page. */
-  start(): void;
+  /** Puts it on the page; returns a cleanup function that removes it. */
+  start(): (() => void) | void;
+}
+
+export interface ThemeEntry {
+  id: string;
+  name: string;
+  greeting: string;
+  when: string;
+  accent: string;
+  /** Calendar sort order (1 = Jan .. 12 = Dec) for the showcase view. */
+  calendarOrder: number;
+  runsOn(day: Date): boolean;
+  load(): Promise<Theme>;
 }
 
 /**
- * Every theme. One runs at a time: the first here that runs today, so a short
- * one goes above a long one it falls in. A theme taken out of the list is off
- * everywhere.
+ * Every theme in priority order. One runs at a time: the first here that runs
+ * today, so shorter festivals go above longer seasons they fall in.
+ * Taking a theme out of this list turns it off everywhere.
  */
-export const themes: Theme[] = [snow];
+export const themes: ThemeEntry[] = [
+  {
+    id: "new-year",
+    name: "New Year",
+    greeting: "Happy New Year!",
+    when: "Dec 31 – Jan 2",
+    accent: "#eab308",
+    calendarOrder: 1,
+    runsOn: schedule.newYear,
+    load: () => import("./new-year").then((m) => m.newYear),
+  },
+  {
+    id: "snow",
+    name: "Snow season",
+    greeting: "Happy holidays!",
+    when: "Nov – Jan 10",
+    accent: "#38bdf8",
+    calendarOrder: 2,
+    runsOn: schedule.snow,
+    load: () => import("./snow").then((m) => m.snow),
+  },
+];
+
+export { mountTheme } from "./shared/mount";

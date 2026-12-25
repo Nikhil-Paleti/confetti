@@ -1,15 +1,23 @@
-// The one script a website or app loads: it starts today's theme, if there is
-// one. A change here reaches every site that loads it, so one that would break
-// them goes in a v2 instead.
-import { themes } from "./themes";
+import { mountTheme, themes } from "./themes";
 
-const today = new Date();
-const theme = themes.find((theme) => theme.runsOn(today));
+/**
+ * Starts today's celebration (or a preview theme via `?confetti=<id>`).
+ * Use `?confetti=off` to temporarily silence it on any page.
+ */
+export async function startConfetti(
+  today = new Date(),
+  search = typeof location !== "undefined" ? location.search : "",
+): Promise<(() => void) | undefined> {
+  const override = new URLSearchParams(search).get("confetti")?.trim();
+  if (override === "off" || override === "none") return undefined;
 
-if (theme) {
-  // Not a <style>, which a site's security policy (CSP) can block.
-  const sheet = new CSSStyleSheet();
-  sheet.replaceSync(theme.css);
-  document.adoptedStyleSheets.push(sheet);
-  theme.start();
+  const entry = override
+    ? themes.find((t) => t.id === override)
+    : themes.find((t) => t.runsOn(today));
+  if (!entry) return undefined;
+
+  const theme = await entry.load();
+  return mountTheme(theme);
 }
+
+void startConfetti();

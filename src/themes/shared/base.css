@@ -1,0 +1,42 @@
+/* Pure full-viewport non-blocking layer primitives — zero floating UI chrome. */
+.confetti-stage,
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  overflow: hidden;
+  pointer-events: none;
+  animation: confetti-fade-in 0.55s ease-out;
+}
+
+.confetti-blend {
+  mix-blend-mode: multiply;
+}
+[data-theme="dark"] .confetti-blend {
+  mix-blend-mode: screen;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .confetti-blend {
+    mix-blend-mode: screen;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-stage * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .confetti-stage,
+  .confetti-canvas {
+    display: none !important;
+  }
+}
+
+@keyframes confetti-fade-in {
+  from {
+    opacity: 0;
+  }
+}

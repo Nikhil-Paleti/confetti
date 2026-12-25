@@ -1,0 +1,68 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { mountTheme, themes } from ".";
+import { nextOccurrence } from "./shared/dates";
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  Element.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 100, 20);
+  document.elementFromPoint = () => document.body;
+  HTMLCanvasElement.prototype.getContext = () => null;
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
+  document.adoptedStyleSheets = [];
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  document.body.replaceChildren();
+  document.adoptedStyleSheets = [];
+});
+
+const pick = (year: number, month: number, day: number) =>
+  themes.find((t) => t.runsOn(new Date(year, month - 1, day)))?.id;
+
+describe("celebration schedule and priority", () => {
+  it.each([
+    [2026, 12, 30, "snow"],
+    [2026, 12, 31, "new-year"],
+    [2027, 1, 1, "new-year"],
+    [2027, 1, 2, "new-year"],
+    [2027, 1, 3, "snow"],
+    [2027, 1, 10, "snow"],
+    [2027, 1, 11, undefined],
+    [2027, 6, 15, undefined],
+    [2027, 11, 22, "snow"],
+  ])("picks %s-%s-%s -> %s", (y, m, d, expected) => {
+    expect(pick(y, m, d)).toBe(expected);
+  });
+
+  it("finds a next occurrence within a year for every theme", () => {
+    const start = new Date(2027, 0, 1);
+    for (const entry of themes) {
+      expect(nextOccurrence(entry.runsOn, start)).toBeInstanceOf(Date);
+    }
+  });
+});
+
+describe("every theme mounts cleanly and tears down with zero leaks", () => {
+  for (const entry of themes) {
+    it(`mounts and unmounts ${entry.id}`, async () => {
+      const theme = await entry.load();
+      expect(theme.id).toBe(entry.id);
+      expect(theme.name).toBe(entry.name);
+      expect(theme.greeting).toBe(entry.greeting);
+
+      const stop = mountTheme(theme);
+      expect(document.adoptedStyleSheets).toHaveLength(1);
+      expect(document.body.children.length).toBeGreaterThan(0);
+
+      for (const child of document.body.children) {
+        expect(child.getAttribute("aria-hidden")).toBe("true");
+      }
+
+      stop();
+      expect(document.body.children).toHaveLength(0);
+      expect(document.adoptedStyleSheets).toHaveLength(0);
+    });
+  }
+});
