@@ -1,68 +1,40 @@
-/* Valentine's Day: softly rising paper hearts, mouse-stirred blush flutters,
-   two lovebirds with a wax-sealed stationery note, and a heart-holding bunny. */
-.confetti-valentine .heart {
+/* Valentine's Day: rose petals settling into a soft brushable cushion along
+   the bottom that lifts tiny origami hearts upward when swept by the mouse. */
+.confetti-val .petal {
   position: absolute;
+  top: -18px;
   left: var(--x);
-  bottom: -24px;
   width: var(--size);
-  opacity: var(--alpha);
+  opacity: calc(0.4 + 0.45 * var(--near));
   animation:
-    confetti-val-rise var(--dur) var(--start) linear infinite,
+    confetti-val-fall calc(25s - 10s * var(--near)) var(--start) linear infinite,
     confetti-val-sway 4.4s var(--start) ease-in-out infinite alternate;
 }
 
-.confetti-valentine .heart svg {
+.confetti-val .petal svg {
   display: block;
   width: 100%;
   transform: rotate(var(--rot));
 }
 
-.confetti-valentine .flutter {
-  position: fixed;
-  left: var(--x);
-  top: var(--y);
-  width: 12px;
-  pointer-events: none;
-  animation: confetti-val-flutter 1.1s ease-out forwards;
-}
-
-.confetti-valentine-cast .birds-wrap {
-  right: clamp(14px, 3vw, 48px);
-}
-.confetti-valentine-cast .bunny-wrap {
-  left: clamp(14px, 3vw, 48px);
-}
-.confetti-valentine-cast .birds-wrap svg {
-  width: clamp(68px, 8.2vw, 88px);
-}
-.confetti-valentine-cast .bunny-wrap svg {
-  width: clamp(50px, 6.4vw, 66px);
-}
-
-.confetti-valentine-sign {
-  --sign-bg: light-dark(#fff1f2, #2b121a);
-  --sign-ink: light-dark(#9f1239, #fecdd3);
-  --sign-border: #fb7185;
-  --sign-post: #e11d48;
-  --sign-tilt: -1.8deg;
-}
-
-.confetti-valentine-sign::before {
-  content: "♥";
-  margin-right: 5px;
-  color: #e11d48;
-  font-size: 11px;
+.confetti-val .confetti-drift {
+  background: linear-gradient(
+      to bottom,
+      light-dark(#f8b4c4, #7c243b),
+      light-dark(#fde2e8, #471422)
+    )
+    bottom / 100% calc(var(--deepest) * 100%) no-repeat;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .confetti-valentine .heart {
+  .confetti-val .petal {
     display: none;
   }
 }
 
-@keyframes confetti-val-rise {
+@keyframes confetti-val-fall {
   to {
-    transform: translateY(calc(-100vh - 40px));
+    transform: translateY(calc(100vh + 26px));
   }
 }
 
@@ -71,17 +43,6 @@
     translate: -16px;
   }
   to {
-    translate: 16px;
-  }
-}
-
-@keyframes confetti-val-flutter {
-  0% {
-    opacity: 0.85;
-    transform: translate(0, 0) scale(0.7);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--dx), -42px) scale(1.15) rotate(14deg);
+    translate: 20px;
   }
 }

@@ -1,109 +1,233 @@
 import type { Theme } from "..";
+import { schedule } from "../schedule";
 import baseCss from "../shared/base.css?raw";
-import { isFixedRange } from "../shared/dates";
 import { watchDucking } from "../shared/duck";
-import { createLayer, createSign, prefersReducedMotion } from "../shared/mount";
+import { createLayer, prefersReducedMotion } from "../shared/mount";
+import { svgSignGroup } from "../shared/svgSign";
 import themeCss from "./sankranti.css?raw";
 
-const KITE_COLORS: readonly (readonly [string, string])[] = [
+const KITE_PALETTE: readonly (readonly [string, string])[] = [
   ["#f97316", "#fde047"],
   ["#ec4899", "#fbcfe8"],
   ["#14b8a6", "#99f6e4"],
   ["#8b5cf6", "#ddd6fe"],
   ["#ef4444", "#fed7aa"],
+  ["#eab308", "#fef08a"],
 ];
 
-function kiteSvg(primary: string, accent: string): string {
-  return `<svg viewBox="0 0 48 76" fill="none">
-    <path d="M24 44 C20 56, 30 62, 22 74" stroke="${primary}" stroke-width="1.6" stroke-linecap="round" opacity="0.75"/>
-    <polygon fill="${primary}" points="24,2 44,22 24,44 4,22"/>
-    <polygon fill="${accent}" points="24,2 44,22 24,22" opacity="0.55"/>
-    <path d="M24 2v42M4 22c10-6 30-6 40 0" stroke="#fff" stroke-width="1.2" opacity="0.75"/>
-    <polygon fill="${accent}" points="24,42 18,50 30,50"/>
-  </svg>`;
-}
+const sankrantiSign = svgSignGroup({
+  text: "Happy Sankranti!",
+  bg: "#7c2d12",
+  border: "#f97316",
+  ink: "#fef3c7",
+  post: "#c2410c",
+  rightX: -8,
+  topAccent: (x, y, w) =>
+    `<polygon fill="#f97316" points="${x + 8},${y} ${x + 15},${y - 6} ${x + 22},${y}"/><polygon fill="#ec4899" points="${x + w / 2 - 7},${y} ${x + w / 2},${y - 6} ${x + w / 2 + 7},${y}"/><polygon fill="#14b8a6" points="${x + w - 22},${y} ${x + w - 15},${y - 6} ${x + w - 8},${y}"/>`,
+});
 
-const PONGAL_POT_SVG = `<svg viewBox="0 0 70 76" fill="none">
-  <g class="steam" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" opacity="0.7">
-    <path d="M26 16c-3-4 3-7 0-11"/>
-    <path d="M35 14c-3-4 3-7 0-11"/>
-    <path d="M44 16c-3-4 3-7 0-11"/>
+// Four rounded Sankranti friends: smiling Pongal pot, kite-spool monkey
+// (holding the bunting sign), sky bluebird, and marigold calf.
+const characters = `
+<b><svg viewBox="0 0 64 72" fill="none">
+  <g class="steam" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" opacity="0.75">
+    <path d="M23 14c-3-4 3-7 0-10"/>
+    <path d="M32 12c-3-4 3-7 0-10"/>
+    <path d="M41 14c-3-4 3-7 0-10"/>
   </g>
-  <ellipse fill="#fff7ed" cx="35" cy="27" rx="18" ry="7"/>
-  <path fill="#fff7ed" d="M22 28q2 8 6 7t5-5q3 7 8 6t4-8z"/>
-  <ellipse fill="#c2410c" cx="35" cy="51" rx="24" ry="21"/>
-  <rect fill="#9a3412" x="19" y="25" width="32" height="7" rx="3.5"/>
-  <path d="M14 48c7 5 35 5 42 0" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
-  <path d="M18 55c6 3.5 28 3.5 34 0" stroke="#fef08a" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round"/>
-  <path class="eyes" d="M28 45h0M42 45h0" stroke="#1d2433" stroke-width="3.8" stroke-linecap="round"/>
-  <path d="M31.5 51q3.5 3 7 0" stroke="#1d2433" stroke-width="2.4" stroke-linecap="round"/>
-</svg>`;
+  <ellipse fill="#fff7ed" cx="32" cy="26" rx="17" ry="6.5"/>
+  <path fill="#fff7ed" d="M20 27q2 7 5.5 6t5-4.5q3 6.5 7.5 5.5t4-7z"/>
+  <ellipse fill="#c2410c" cx="32" cy="50" rx="22" ry="20"/>
+  <rect fill="#9a3412" x="17" y="24" width="30" height="6.5" rx="3.2"/>
+  <path d="M13 47c6 4.5 32 4.5 38 0" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+  <path class="eyes" d="M25 43h0M39 43h0" stroke="#1d2433" stroke-width="4" stroke-linecap="round"/>
+  <path d="M29 49q3 2.5 6 0" stroke="#1d2433" stroke-width="2.4" stroke-linecap="round"/>
+</svg></b>
+<b><svg viewBox="-4 -6 72 78" fill="none">
+  ${sankrantiSign}
+  <circle fill="#a0673a" cx="12" cy="27" r="7.5"/>
+  <circle fill="#a0673a" cx="52" cy="27" r="7.5"/>
+  <path fill="#a0673a" d="M32 42c13 0 20 11 20 30H12c0-19 7-30 20-30z"/>
+  <rect fill="#a0673a" x="13" y="14" width="38" height="32" rx="16"/>
+  <ellipse fill="#f7dec0" cx="32" cy="33" rx="14" ry="11"/>
+  <path d="M13 48 -6 45" stroke="#a0673a" stroke-width="8" stroke-linecap="round"/>
+  <path class="eyes" d="M25 29h0M39 29h0" stroke="#1d2433" stroke-width="4.4" stroke-linecap="round"/>
+  <path d="M22 48h20" stroke="#14b8a6" stroke-width="7.5" stroke-linecap="round"/>
+  <rect fill="#d97706" x="21" y="55" width="22" height="10" rx="3"/>
+  <path d="M24 58h16M24 62h16" stroke="#fef3c7" stroke-width="2" stroke-linecap="round"/>
+</svg></b>
+<b class="left"><svg viewBox="0 0 64 72" fill="none">
+  <rect fill="#92400e" x="10" y="57" width="44" height="6" rx="3"/>
+  <rect fill="#d97706" x="16" y="46" width="32" height="12" rx="3.5"/>
+  <path fill="#2f74fa" d="M32 16c13 0 19 10 19 22 0 10-7 15-19 15s-19-5-19-15c0-12 6-22 19-22z"/>
+  <ellipse fill="#dbeafe" cx="32" cy="41" rx="11" ry="9"/>
+  <path class="eyes" d="M25 30h0M39 30h0" stroke="#1d2433" stroke-width="4.4" stroke-linecap="round"/>
+  <polygon fill="#fb8a00" points="29,34 35,34 32,39"/>
+</svg></b>
+<b class="left"><svg viewBox="0 0 64 72" fill="none">
+  <ellipse fill="#f5ede3" cx="12" cy="24" rx="8" ry="4.5" transform="rotate(-18 12 24)"/>
+  <ellipse fill="#f5ede3" cx="52" cy="24" rx="8" ry="4.5" transform="rotate(18 52 24)"/>
+  <path d="M22 14c-2-5 1-8 5-7M42 14c2-5-1-8-5-7" stroke="#d97706" stroke-width="3.6" stroke-linecap="round"/>
+  <path fill="#f5ede3" d="M32 40c14 0 21 12 21 32H11c0-20 7-32 21-32z"/>
+  <rect fill="#f5ede3" x="12" y="14" width="40" height="32" rx="16"/>
+  <ellipse fill="#fda4af" cx="32" cy="38" rx="12" ry="7.5"/>
+  <path class="eyes" d="M24 27h0M40 27h0" stroke="#1d2433" stroke-width="4.4" stroke-linecap="round"/>
+  <circle fill="#9f1239" cx="28" cy="38" r="1.8"/><circle fill="#9f1239" cx="36" cy="38" r="1.8"/>
+  <path d="M20 48q12 7 24 0" stroke="#f97316" stroke-width="6.5" stroke-linecap="round"/>
+</svg></b>`;
 
-const SPOOL_BIRD_SVG = `<svg viewBox="0 0 66 72" fill="none">
-  <rect fill="#92400e" x="10" y="54" width="46" height="6" rx="3"/>
-  <rect fill="#d97706" x="16" y="42" width="34" height="14" rx="4"/>
-  <path d="M20 46h26M20 51h26" stroke="#fef3c7" stroke-width="2.2" stroke-linecap="round"/>
-  <circle fill="#0ea5e9" cx="33" cy="28" r="13"/>
-  <path fill="#0284c7" d="M17 29q8-5 14 2-6 8-14-2z"/>
-  <polygon fill="#f59e0b" points="44,26 52,29 44,32"/>
-  <path class="eyes" d="M37 25h0" stroke="#1d2433" stroke-width="4" stroke-linecap="round"/>
-  <path d="M29 40v4M37 40v4" stroke="#b45309" stroke-width="2.6" stroke-linecap="round"/>
-</svg>`;
-
-function runsOn(day: Date): boolean {
-  return isFixedRange(day, 1, 14, 1, 15);
+interface KiteState {
+  homeX: number;
+  homeY: number;
+  anchorX: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  phase: number;
+  size: number;
+  group: SVGGElement;
+  stringPath: SVGPathElement;
 }
+
+const SVG_NS = "http://www.w3.org/2000/svg";
 
 function start(): () => void {
   const stage = createLayer("confetti-stage confetti-sankranti");
   const cast = createLayer("confetti-cast confetti-sankranti-cast");
 
-  const kiteCount = Math.min(11, Math.max(6, Math.floor(innerWidth / 150)));
-  const kites: HTMLElement[] = [];
-  for (let i = 0; i < kiteCount; i++) {
-    const [c1, c2] = KITE_COLORS[i % KITE_COLORS.length]!;
-    const wrap = document.createElement("div");
-    wrap.className = "kite";
-    wrap.style.setProperty("--x", `${6 + (i / kiteCount) * 86}%`);
-    wrap.style.setProperty("--size", `${28 + (i % 3) * 8}px`);
-    wrap.style.setProperty("--dur", `${18 + (i % 4) * 4}s`);
-    wrap.style.setProperty("--start", `${-3 - i * 2.4}s`);
-    wrap.style.setProperty(
-      "--drift",
-      `${(i % 2 === 0 ? 1 : -1) * (40 + (i % 3) * 25)}px`,
+  const sky = document.createElementNS(SVG_NS, "svg");
+  sky.setAttribute("class", "confetti-sankranti-sky");
+  stage.append(sky);
+
+  const slots = [
+    { fx: 0.12, fy: 0.16, ax: 0.08, s: 1.05 },
+    { fx: 0.28, fy: 0.24, ax: 0.22, s: 0.85 },
+    { fx: 0.48, fy: 0.13, ax: 0.44, s: 0.95 },
+    { fx: 0.68, fy: 0.21, ax: 0.72, s: 0.9 },
+    { fx: 0.86, fy: 0.15, ax: 0.92, s: 1.05 },
+    { fx: 0.8, fy: 0.34, ax: 0.88, s: 0.78 },
+  ];
+
+  const kites: KiteState[] = slots.map((slot, i) => {
+    const [c1, c2] = KITE_PALETTE[i % KITE_PALETTE.length]!;
+    const str = document.createElementNS(SVG_NS, "path");
+    str.setAttribute("fill", "none");
+    str.setAttribute(
+      "stroke",
+      "light-dark(rgba(71,85,105,0.22), rgba(226,232,240,0.18))",
     );
-    wrap.style.setProperty("--tilt", `${(i % 2 === 0 ? 1 : -1) * 14}deg`);
-    wrap.style.setProperty("--rest-y", `${12 + (i % 4) * 14}%`);
-    wrap.innerHTML = kiteSvg(c1, c2);
-    stage.append(wrap);
-    kites.push(wrap);
-  }
+    str.setAttribute("stroke-width", "1.15");
+    sky.append(str);
 
-  const potWrap = document.createElement("div");
-  potWrap.className = "confetti-actor confetti-greeter pot-wrap";
-  potWrap.append(createSign("Happy Sankranti!", "confetti-sankranti-sign"));
-  potWrap.insertAdjacentHTML("beforeend", PONGAL_POT_SVG);
+    const g = document.createElementNS(SVG_NS, "g");
+    g.innerHTML = `
+      <path d="M0 22 C-5 34, 6 42, -3 54" stroke="${c1}" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.8"/>
+      <polygon fill="${c1}" points="0,-20 18,0 0,22 -18,0"/>
+      <polygon fill="${c2}" points="0,-20 18,0 0,0" opacity="0.6"/>
+      <path d="M0 -20v42M-18 0c8-5 28-5 36 0" stroke="#fff" stroke-width="1.2" opacity="0.78" fill="none"/>
+      <polygon fill="${c2}" points="0,20 -6,28 6,28"/>
+    `;
+    sky.append(g);
 
-  const spoolWrap = document.createElement("div");
-  spoolWrap.className = "confetti-actor spool-wrap";
-  spoolWrap.innerHTML = SPOOL_BIRD_SVG;
+    const hx = slot.fx * innerWidth;
+    const hy = slot.fy * innerHeight;
+    return {
+      homeX: hx,
+      homeY: hy,
+      anchorX: slot.ax * innerWidth,
+      x: hx,
+      y: hy,
+      vx: 0,
+      vy: 0,
+      phase: i * 1.15,
+      size: slot.s,
+      group: g,
+      stringPath: str,
+    };
+  });
 
-  cast.append(spoolWrap, potWrap);
-  document.body.append(stage, cast);
-
-  const stopDuck = watchDucking(() => cast.querySelectorAll(".confetti-actor"));
-
-  const onMove = (e: PointerEvent) => {
-    if (prefersReducedMotion() || e.pointerType !== "mouse") return;
-    const gust = (e.clientX / Math.max(1, innerWidth) - 0.5) * 24;
-    for (const kite of kites) {
-      kite.style.setProperty("--gust", `${gust.toFixed(1)}deg`);
+  const renderKites = (t: number) => {
+    const h = innerHeight;
+    for (const k of kites) {
+      const swayX = Math.sin(t * 0.0011 + k.phase) * 14;
+      const swayY = Math.cos(t * 0.0014 + k.phase) * 9;
+      const kx = k.x + swayX;
+      const ky = k.y + swayY;
+      const tilt = Math.max(
+        -34,
+        Math.min(34, k.vx * 3.8 + Math.sin(t * 0.0012 + k.phase) * 8),
+      );
+      k.group.setAttribute(
+        "transform",
+        `translate(${kx.toFixed(1)}, ${ky.toFixed(1)}) rotate(${tilt.toFixed(1)}) scale(${k.size})`,
+      );
+      const midX = (kx + k.anchorX) * 0.5 + swayX * 1.2;
+      const midY = (ky + h) * 0.58;
+      k.stringPath.setAttribute(
+        "d",
+        `M${kx.toFixed(1)},${(ky + 8).toFixed(1)} Q${midX.toFixed(1)},${midY.toFixed(1)} ${k.anchorX.toFixed(1)},${h}`,
+      );
     }
   };
+
+  const onResize = () => {
+    slots.forEach((slot, i) => {
+      const k = kites[i]!;
+      k.homeX = slot.fx * innerWidth;
+      k.homeY = slot.fy * innerHeight;
+      k.anchorX = slot.ax * innerWidth;
+    });
+    renderKites(performance.now());
+  };
+
+  let lastMouseX = 0;
+  const onMove = (e: PointerEvent) => {
+    if (prefersReducedMotion() || e.pointerType !== "mouse") return;
+    const gustX = Math.max(-18, Math.min(18, e.clientX - lastMouseX)) * 0.14;
+    lastMouseX = e.clientX;
+    for (const k of kites) {
+      const dx = k.x - e.clientX;
+      const dy = k.y - e.clientY;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 220 && dist > 1) {
+        const push = (1 - dist / 220) * 1.6;
+        k.vx += (dx / dist) * push + gustX;
+        k.vy += (dy / dist) * push - 0.6;
+      }
+    }
+  };
+
+  cast.insertAdjacentHTML("beforeend", characters);
+  document.body.append(stage, cast);
+
+  const stopDuck = watchDucking(() => cast.querySelectorAll("b"));
+  addEventListener("resize", onResize);
   addEventListener("pointermove", onMove, { passive: true });
 
+  renderKites(0);
+  let raf = 0;
+  if (!prefersReducedMotion()) {
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      if (document.hidden) return;
+      for (const k of kites) {
+        k.vx += (k.homeX - k.x) * 0.018;
+        k.vy += (k.homeY - k.y) * 0.018;
+        k.vx *= 0.91;
+        k.vy *= 0.91;
+        k.x += k.vx;
+        k.y += k.vy;
+      }
+      renderKites(now);
+    };
+    raf = requestAnimationFrame(tick);
+  }
+
   return () => {
+    cancelAnimationFrame(raf);
     stopDuck();
+    removeEventListener("resize", onResize);
     removeEventListener("pointermove", onMove);
     stage.remove();
     cast.remove();
@@ -116,7 +240,7 @@ export const sankranti: Theme = {
   greeting: "Happy Sankranti!",
   when: "Jan 14 – Jan 15",
   accent: "#f97316",
-  runsOn,
+  runsOn: schedule.sankranti,
   css: `${baseCss}\n${themeCss}`,
   start,
 };

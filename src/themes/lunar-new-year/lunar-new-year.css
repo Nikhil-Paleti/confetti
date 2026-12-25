@@ -1,27 +1,14 @@
-/* Lunar New Year: swaying crimson-and-gold paper lanterns in upper corners,
-   rising lucky gold embers, a smiling dragon with a crimson calligraphy scroll,
-   and a lucky coin rabbit. */
+/* Lunar New Year: 6 pendulum-physics crimson silk lanterns along the top that
+   swing realistically when brushed by the mouse and shake loose golden sparks,
+   plus 4 cohesive Lunar New Year characters. */
 .confetti-lny .lantern {
   position: absolute;
-  top: -4px;
-  width: clamp(42px, 5.2vw, 58px);
+  top: -2px;
+  left: var(--x);
+  width: var(--size);
+  margin-left: calc(var(--size) / -2);
   transform-origin: top center;
-  animation: confetti-lny-sway var(--dur) var(--delay) ease-in-out infinite
-    alternate;
-}
-.confetti-lny .lantern.l1 {
-  left: clamp(12px, 3vw, 44px);
-}
-.confetti-lny .lantern.l2 {
-  left: clamp(66px, 8.5vw, 114px);
-  width: clamp(32px, 4vw, 44px);
-}
-.confetti-lny .lantern.r1 {
-  right: clamp(12px, 3vw, 44px);
-}
-.confetti-lny .lantern.r2 {
-  right: clamp(66px, 8.5vw, 114px);
-  width: clamp(32px, 4vw, 44px);
+  will-change: transform;
 }
 
 .confetti-lny .ember {
@@ -32,51 +19,34 @@
   height: var(--size);
   border-radius: 50%;
   background: radial-gradient(circle, #fde047, #f59e0b 65%, transparent);
-  opacity: 0.72;
+  opacity: 0.65;
   animation:
     confetti-lny-rise var(--dur) var(--start) linear infinite,
     confetti-lny-drift 4.5s var(--start) ease-in-out infinite alternate;
 }
 
-.confetti-lny-cast .dragon-wrap {
-  right: clamp(14px, 3vw, 48px);
-}
-.confetti-lny-cast .coin-wrap {
-  left: clamp(14px, 3vw, 48px);
-}
-.confetti-lny-cast .dragon-wrap svg {
-  width: clamp(64px, 8vw, 84px);
-}
-.confetti-lny-cast .coin-wrap svg {
-  width: clamp(50px, 6.4vw, 66px);
+.confetti-lny .glint {
+  position: fixed;
+  left: var(--x);
+  top: var(--y);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fde047;
+  box-shadow: 0 0 6px #f59e0b;
+  animation: confetti-lny-glint 0.9s ease-out forwards;
 }
 
-.confetti-lny-sign {
-  --sign-bg: linear-gradient(180deg, #b91c1c, #991b1b);
-  --sign-ink: #fef08a;
-  --sign-border: #eab308;
-  --sign-post: #ca8a04;
-  --sign-tilt: -1.2deg;
-  border-radius: 4px;
-  padding: 6px 14px;
-  box-shadow:
-    inset 4px 0 0 #eab308,
-    inset -4px 0 0 #eab308,
-    0 4px 12px -3px rgba(153, 27, 27, 0.35);
+@media (max-width: 680px) {
+  .confetti-lny .lantern:nth-child(2),
+  .confetti-lny .lantern:nth-child(5) {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .confetti-lny .ember {
     display: none;
-  }
-}
-
-@keyframes confetti-lny-sway {
-  from {
-    transform: rotate(-5deg);
-  }
-  to {
-    transform: rotate(5deg);
   }
 }
 
@@ -89,5 +59,16 @@
 @keyframes confetti-lny-drift {
   to {
     translate: 20px;
+  }
+}
+
+@keyframes confetti-lny-glint {
+  0% {
+    opacity: 0.95;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(0.15);
   }
 }

@@ -1,12 +1,11 @@
 // Light snow over the page, piling up around a few characters along the bottom
-// of the window, with a snow-dusted wooden sign greeting visitors.
+// of the window.
 import type { Theme } from "..";
 import { schedule } from "../schedule";
-import baseCss from "../shared/base.css?raw";
 import { covered } from "../shared/duck";
-import { createLayer, createSign } from "../shared/mount";
+import { createLayer } from "../shared/mount";
 import { characters } from "./characters";
-import snowCss from "./snow.css?raw";
+import css from "./snow.css?raw";
 
 /** How deep the snow gets, 0 to 1, at 64 spots across the window: low mounds. */
 const FULL = Array.from(
@@ -17,11 +16,10 @@ const FULL = Array.from(
 /**
  * Piles the snow up along the bottom of the window. Each flake that lands
  * lifts it a little around a random spot, less the deeper it is there.
- * The characters and signpost stand on it, and duck into it while the page
- * covers them. A mouse that moves through it brushes it aside, and the flakes
- * refill it.
+ * The characters stand on it, and duck into it while the page covers them.
+ * A mouse that moves through it brushes it aside, and the flakes refill it.
  */
-function pile(layer: HTMLElement, signWrap: HTMLElement): () => void {
+function pile(layer: HTMLElement): () => void {
   const flakes = layer.childElementCount;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let depths = FULL.map((full) => (still ? full : full * 0.12));
@@ -39,31 +37,22 @@ function pile(layer: HTMLElement, signWrap: HTMLElement): () => void {
     draw();
     box = drift.getBoundingClientRect();
     const width = box.width || 1;
-    const spotFor = (el: HTMLElement, part: number) =>
-      Math.max(
-        0,
-        Math.min(
-          63,
-          Math.round(((el.offsetLeft + part * el.offsetWidth) / width) * 63),
-        ),
-      );
     for (const who of layer.querySelectorAll("b")) {
-      const under = depths.slice(spotFor(who, 0.25), spotFor(who, 0.75) + 1);
+      const spot = (part: number) =>
+        Math.max(
+          0,
+          Math.min(
+            63,
+            Math.round(
+              ((who.offsetLeft + part * who.offsetWidth) / width) * 63,
+            ),
+          ),
+        );
+      // The lowest snow under its feet, so none hangs over a cleared spot.
+      const under = depths.slice(spot(0.25), spot(0.75) + 1);
       who.style.setProperty("--depth", `${Math.min(...under)}`);
       who.classList.toggle("down", covered(who.getBoundingClientRect()));
     }
-    const signUnder = depths.slice(
-      spotFor(signWrap, 0.25),
-      spotFor(signWrap, 0.75) + 1,
-    );
-    signWrap.style.setProperty(
-      "--depth",
-      `${Math.min(...(signUnder.length ? signUnder : [0.2]))}`,
-    );
-    signWrap.classList.toggle(
-      "down",
-      covered(signWrap.getBoundingClientRect()),
-    );
   };
   settle();
   // Ten times a second at most, so scrolling stays light.
@@ -81,7 +70,6 @@ function pile(layer: HTMLElement, signWrap: HTMLElement): () => void {
     const x = Math.random();
     (event.target as HTMLElement).style.setProperty("--x", `${x * 100}%`);
     layer.style.removeProperty("--pace");
-    signWrap.style.removeProperty("--pace");
     depths = depths.map((depth, i) => {
       const near = Math.exp(-((i - x * 63) ** 2) / 18);
       return depth + (5 / flakes) * near * (FULL[i]! - depth);
@@ -108,7 +96,6 @@ function pile(layer: HTMLElement, signWrap: HTMLElement): () => void {
         return Math.min(depth, FULL[i]! * (1 - Math.exp(-(gap ** 2) / 2500)));
       });
       layer.style.setProperty("--pace", "0.2s");
-      signWrap.style.setProperty("--pace", "0.2s");
       draw();
       settleSoon();
     };
@@ -137,20 +124,12 @@ function start(): () => void {
     flake.style.setProperty("--start", `${Math.random() * -30}s`);
     layer.append(flake);
   }
-
-  const cast = createLayer("confetti-cast confetti-snow-cast");
-  const signWrap = document.createElement("div");
-  signWrap.className = "confetti-snow-sign-wrap";
-  signWrap.append(createSign("Happy holidays!", "confetti-snow-sign"));
-  cast.append(signWrap);
-
-  document.body.append(layer, cast);
-  const stopPile = pile(layer, signWrap);
+  document.body.append(layer);
+  const stopPile = pile(layer);
 
   return () => {
     stopPile();
     layer.remove();
-    cast.remove();
   };
 }
 
@@ -161,6 +140,6 @@ export const snow: Theme = {
   when: "Nov – Jan 10",
   accent: "#38bdf8",
   runsOn: schedule.snow,
-  css: `${baseCss}\n${snowCss}`,
+  css,
   start,
 };

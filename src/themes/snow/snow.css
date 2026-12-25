@@ -75,47 +75,17 @@
   transform-origin: center;
   animation: confetti-snow-blink 5s infinite;
 }
-.confetti-snow-sign-wrap {
-  position: absolute;
-  right: calc(clamp(12px, 3vw, 56px) + clamp(114px, 15.6vw, 158px));
-  bottom: calc(var(--depth, 0.2) * var(--pile, 44px) + 12px);
-  transition:
-    bottom var(--pace, 1s),
-    translate 0.5s 0.4s cubic-bezier(0.05, 0.7, 0.1, 1);
-}
-.confetti-snow-sign-wrap.down {
-  translate: 0 calc(100% + 72px);
-  transition: translate 0.25s cubic-bezier(0.3, 0, 0.8, 0.15);
-}
-.confetti-snow-sign {
-  --sign-bg: light-dark(#fef9f0, #1f2937);
-  --sign-ink: light-dark(#3b2614, #e2e8f0);
-  --sign-border: light-dark(#c99d6e, #64748b);
-  --sign-post: light-dark(#9a6b3f, #64748b);
-  --sign-tilt: -2deg;
-  box-shadow:
-    inset 0 3px 0 light-dark(#ffffff, #cbd5e1),
-    0 3px 10px -3px rgba(15, 23, 42, 0.22);
-}
-@media (max-width: 520px) {
-  .confetti-snow-sign-wrap {
-    right: clamp(12px, 3vw, 24px);
-    bottom: calc(var(--depth, 0.2) * var(--pile, 44px) + 74px);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .confetti-snow i {
     display: none;
   }
-  .confetti-snow *,
-  .confetti-snow-cast * {
+  .confetti-snow * {
     transition: none !important;
     animation: none !important;
   }
 }
 @media print {
-  .confetti-snow,
-  .confetti-snow-cast {
+  .confetti-snow {
     display: none;
   }
 }

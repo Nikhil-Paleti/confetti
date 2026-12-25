@@ -1,77 +1,86 @@
-/* Halloween: gliding bats, subtle glowing crescent moon, friendly bobbing
-   ghost holding a crooked spooky sign, and a grinning jack-o'-lantern + cat. */
+/* Halloween: parting twilight mist bank along the bottom, cursor-dodging bats
+   across the upper sky, glowing crescent moon, and 4 spooky-cute characters. */
 .confetti-halloween .moon {
   position: absolute;
-  top: clamp(14px, 3vh, 32px);
-  left: clamp(16px, 3.5vw, 52px);
-  width: clamp(42px, 5vw, 58px);
+  top: clamp(14px, 3vh, 30px);
+  left: clamp(16px, 3.5vw, 48px);
+  width: clamp(38px, 4.6vw, 54px);
   opacity: 0.85;
-  filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.45));
+  filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.4));
+}
+
+.confetti-halloween .wisp {
+  --size: calc(4px + 4px * var(--near));
+  position: absolute;
+  top: -10px;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--c);
+  opacity: calc(0.35 + 0.35 * var(--near));
+  animation:
+    confetti-hw-fall calc(28s - 12s * var(--near)) var(--start) linear infinite,
+    confetti-hw-sway 4.6s var(--start) ease-in-out infinite alternate;
+}
+
+.confetti-halloween .confetti-drift {
+  background: linear-gradient(
+      to bottom,
+      light-dark(#d8ccf2, #3c2a5e),
+      light-dark(#ede9fe, #201538)
+    )
+    bottom / 100% calc(var(--deepest) * 100%) no-repeat;
+  opacity: 0.85;
 }
 
 .confetti-halloween .bat {
   position: absolute;
-  top: var(--y);
-  left: -48px;
+  top: 0;
+  left: 0;
   width: var(--size);
-  opacity: 0.72;
-  animation:
-    confetti-bat-fly var(--dur) var(--start) linear infinite,
-    confetti-bat-bob 2.2s var(--start) ease-in-out infinite alternate;
+  will-change: transform;
+  opacity: 0.78;
 }
 
 .confetti-halloween .bat svg {
   display: block;
   width: 100%;
-  animation: confetti-bat-flap 0.45s ease-in-out infinite alternate;
+  animation: confetti-bat-flap 0.42s var(--delay) ease-in-out infinite alternate;
 }
 
-.confetti-halloween-cast .ghost-wrap {
-  right: clamp(14px, 3vw, 48px);
-}
-.confetti-halloween-cast .pumpkin-wrap {
-  left: clamp(14px, 3vw, 48px);
-}
-.confetti-halloween-cast .ghost-wrap svg {
-  width: clamp(56px, 7.2vw, 74px);
-  animation: confetti-ghost-float 3.2s ease-in-out infinite alternate;
-}
-.confetti-halloween-cast .pumpkin-wrap svg {
-  width: clamp(72px, 8.8vw, 94px);
-}
-
-.confetti-halloween-sign {
-  --sign-bg: light-dark(#2e1065, #1e1b4b);
-  --sign-ink: #fed7aa;
-  --sign-border: #f97316;
-  --sign-post: #475569;
-  --sign-tilt: 2.6deg;
-}
-
-.confetti-halloween-sign::before {
-  content: "☾";
-  margin-right: 5px;
-  color: #fbbf24;
+.confetti-halloween .mist-puff {
+  position: fixed;
+  left: var(--x);
+  top: var(--y);
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(167, 139, 250, 0.45),
+    transparent 72%
+  );
+  animation: confetti-hw-puff 0.85s ease-out forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .confetti-halloween .wisp,
   .confetti-halloween .bat {
     display: none;
   }
 }
 
-@keyframes confetti-bat-fly {
+@keyframes confetti-hw-fall {
   to {
-    transform: translateX(calc(100vw + 96px));
+    transform: translateY(calc(100vh + 16px));
   }
 }
 
-@keyframes confetti-bat-bob {
-  from {
-    translate: 0 -10px;
-  }
+@keyframes confetti-hw-sway {
   to {
-    translate: 0 12px;
+    translate: 24px;
   }
 }
 
@@ -80,15 +89,17 @@
     transform: scaleY(0.75);
   }
   to {
-    transform: scaleY(1.1);
+    transform: scaleY(1.12);
   }
 }
 
-@keyframes confetti-ghost-float {
-  from {
-    transform: translateY(0);
+@keyframes confetti-hw-puff {
+  0% {
+    opacity: 0.6;
+    transform: translate(0, 0) scale(0.4);
   }
-  to {
-    transform: translateY(-6px);
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -34px) scale(1.6);
   }
 }

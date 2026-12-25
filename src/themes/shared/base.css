@@ -1,6 +1,10 @@
-/* Shared base styles for characters and in-world greeting signs.
-   All themes compose this with their own sign material, colors, and animations. */
-.confetti-stage {
+/* Shared base primitives for Snow-caliber festival themes:
+   - Ambient particle / drift layer (subtle blend modes so text stays legible)
+   - Foreground character cast (4 rounded flat-vector characters: 2 left, 2 right)
+   - Smooth spring ducking behind scrolling content & reduced-motion/print support */
+.confetti-stage,
+.confetti-cast,
+.confetti-canvas {
   position: fixed;
   inset: 0;
   z-index: 2147483647;
@@ -9,91 +13,72 @@
   animation: confetti-fade-in 0.5s ease-out;
 }
 
-.confetti-cast {
-  position: fixed;
-  inset: 0;
-  z-index: 2147483647;
-  overflow: hidden;
-  pointer-events: none;
-  animation: confetti-fade-in 0.5s ease-out;
+.confetti-stage.confetti-blend {
+  mix-blend-mode: multiply;
+}
+[data-theme="dark"] .confetti-stage.confetti-blend {
+  mix-blend-mode: screen;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .confetti-stage.confetti-blend {
+    mix-blend-mode: screen;
+  }
 }
 
-.confetti-actor {
+.confetti-drift {
   position: absolute;
-  bottom: 0;
-  transition: translate 0.5s 0.3s cubic-bezier(0.05, 0.7, 0.1, 1);
+  inset: auto 0 0;
+  height: var(--pile, clamp(30px, 4.6vw, 52px));
+  transition: clip-path var(--pace, 1s);
 }
 
-.confetti-actor.down {
-  translate: 0 calc(100% + 48px);
+/* 4-character bottom cast: 2 on the right, 2 on the left — exact Snow rhythm. */
+.confetti-cast b {
+  --pile: clamp(30px, 4.6vw, 52px);
+  --edge: clamp(12px, 3vw, 56px);
+  position: absolute;
+  right: var(--edge);
+  bottom: calc(var(--depth, 0) * var(--pile) - 7px);
+  width: clamp(50px, 7vw, 72px);
+  transition: bottom var(--pace, 1s);
+}
+
+.confetti-cast b:nth-of-type(even) {
+  --edge: calc(clamp(12px, 3vw, 56px) + clamp(54px, 7.6vw, 76px));
+}
+
+.confetti-cast .left {
+  right: auto;
+  left: var(--edge);
+}
+
+.confetti-cast svg {
+  display: block;
+  overflow: visible;
+  transition: translate 0.5s 0.4s cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+.confetti-cast .down svg {
+  translate: 0 calc(100% + var(--pile, 52px) + 18px);
   transition: translate 0.25s cubic-bezier(0.3, 0, 0.8, 0.15);
 }
 
-.confetti-actor svg {
-  display: block;
-  overflow: visible;
-}
-
-.confetti-actor .eyes {
+.confetti-cast .eyes {
   transform-box: stroke-box;
   transform-origin: center;
-  animation: confetti-blink 5.2s infinite;
+  animation: confetti-blink 5s infinite;
 }
 
-/* Miniature wooden/parchment/festive sign held beside or by a character. */
-.confetti-sign {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 5px 11px 6px;
-  border-radius: 7px;
-  font:
-    600 11.5px / 1.15 system-ui,
-    -apple-system,
-    "Segoe UI",
-    sans-serif;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  color: var(--sign-ink, #2a1f16);
-  background: var(--sign-bg, #fbf3e4);
-  border: 1.5px solid var(--sign-border, #c89f68);
-  box-shadow:
-    0 3px 10px -3px rgba(0, 0, 0, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  transform-origin: bottom center;
-  transform: rotate(var(--sign-tilt, -1.5deg));
-}
-
-.confetti-sign::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  width: 4px;
-  height: 22px;
-  margin-left: -2px;
-  background: var(--sign-post, #9f6f3e);
-  border-radius: 0 0 2px 2px;
-  z-index: -1;
-}
-
-/* Paired actor + sign holder along bottom corners */
-.confetti-greeter {
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-}
-
-.confetti-greeter .confetti-sign {
-  margin-bottom: 18px;
-}
-
-@media (max-width: 520px) {
-  .confetti-sign {
-    font-size: 10.5px;
-    padding: 4px 8px 5px;
-  }
+/* Ephemeral burst/scatter particles kicked up by brushing the bottom drift */
+.confetti-scatter {
+  position: fixed;
+  left: var(--x);
+  top: var(--y);
+  width: var(--size, 10px);
+  height: var(--size, 10px);
+  pointer-events: none;
+  animation: confetti-scatter var(--dur, 0.9s) cubic-bezier(0.15, 0.85, 0.35, 1)
+    forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -106,7 +91,8 @@
 
 @media print {
   .confetti-stage,
-  .confetti-cast {
+  .confetti-cast,
+  .confetti-canvas {
     display: none !important;
   }
 }
@@ -124,5 +110,17 @@
   96%,
   100% {
     scale: 1;
+  }
+}
+
+@keyframes confetti-scatter {
+  0% {
+    opacity: 0.95;
+    transform: translate(0, 0) rotate(0deg) scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rot, 140deg))
+      scale(0.5);
   }
 }

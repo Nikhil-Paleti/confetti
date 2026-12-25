@@ -1,11 +1,11 @@
-/* Spring / Cherry Blossoms: drifting notched sakura petals, a corner blossom
-   branch, a cozy calico cat with a blossom-wood plaque, and a tulip frog. */
+/* Spring & Cherry Blossoms: corner blossom branch, drifting notched sakura
+   petals accumulating in a blush petal bank along the bottom that swirls when brushed. */
 .confetti-spring .branch {
   position: absolute;
   top: -6px;
   right: -8px;
-  width: clamp(130px, 18vw, 220px);
-  opacity: 0.9;
+  width: clamp(120px, 16vw, 200px);
+  opacity: 0.85;
   transform-origin: top right;
   animation: confetti-spring-breeze 7s ease-in-out infinite alternate;
 }
@@ -15,43 +15,26 @@
   top: -20px;
   left: var(--x);
   width: var(--size);
-  opacity: var(--alpha);
+  opacity: calc(0.45 + 0.45 * var(--near));
   animation:
-    confetti-petal-fall var(--dur) var(--start) linear infinite,
-    confetti-petal-drift 5.5s var(--start) ease-in-out infinite alternate;
+    confetti-spring-fall calc(25s - 10s * var(--near)) var(--start) linear
+      infinite,
+    confetti-spring-drift 5.2s var(--start) ease-in-out infinite alternate;
 }
 
 .confetti-spring .petal svg {
   display: block;
   width: 100%;
-  animation: confetti-petal-spin var(--spin) var(--start) linear infinite;
+  animation: confetti-spring-spin var(--spin) var(--start) linear infinite;
 }
 
-.confetti-spring-cast .cat-wrap {
-  right: clamp(14px, 3vw, 48px);
-}
-.confetti-spring-cast .frog-wrap {
-  left: clamp(14px, 3vw, 48px);
-}
-.confetti-spring-cast .cat-wrap svg {
-  width: clamp(60px, 7.6vw, 78px);
-}
-.confetti-spring-cast .frog-wrap svg {
-  width: clamp(54px, 6.8vw, 70px);
-}
-
-.confetti-spring-sign {
-  --sign-bg: light-dark(#fff5f7, #27171d);
-  --sign-ink: light-dark(#831843, #fbcfe8);
-  --sign-border: #f9a8d4;
-  --sign-post: #9d5b49;
-  --sign-tilt: -1.6deg;
-}
-
-.confetti-spring-sign::before {
-  content: "✿";
-  margin-right: 5px;
-  color: #f472b6;
+.confetti-spring .confetti-drift {
+  background: linear-gradient(
+      to bottom,
+      light-dark(#f5bfd6, #6b304b),
+      light-dark(#fde6f0, #3d1b2b)
+    )
+    bottom / 100% calc(var(--deepest) * 100%) no-repeat;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -69,13 +52,13 @@
   }
 }
 
-@keyframes confetti-petal-fall {
+@keyframes confetti-spring-fall {
   to {
     transform: translate(var(--wind), calc(100vh + 30px));
   }
 }
 
-@keyframes confetti-petal-drift {
+@keyframes confetti-spring-drift {
   from {
     translate: -18px;
   }
@@ -84,7 +67,7 @@
   }
 }
 
-@keyframes confetti-petal-spin {
+@keyframes confetti-spring-spin {
   to {
     transform: rotate(360deg) rotateX(180deg);
   }

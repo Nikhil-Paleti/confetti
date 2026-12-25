@@ -6,6 +6,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   Element.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 100, 20);
   document.elementFromPoint = () => document.body;
+  HTMLCanvasElement.prototype.getContext = () => null;
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
   document.adoptedStyleSheets = [];
 });
@@ -99,6 +100,9 @@ describe("every theme mounts, displays its greeting sign, and cleans up cleanly"
         expect(child.getAttribute("aria-hidden")).toBe("true");
       }
 
+      const characters = document.querySelectorAll("b");
+      expect(characters).toHaveLength(4);
+
       const sign = document.querySelector(".confetti-sign");
       expect(sign).not.toBeNull();
       expect(sign?.textContent).toBe(theme.greeting);
@@ -108,4 +112,34 @@ describe("every theme mounts, displays its greeting sign, and cleans up cleanly"
       expect(document.adoptedStyleSheets).toHaveLength(0);
     });
   }
+
+  it("accumulates and brushes aside the bottom drift on drift-based themes", async () => {
+    const holiEntry = themes.find((t) => t.id === "holi")!;
+    const theme = await holiEntry.load();
+    const stop = mountTheme(theme);
+
+    const drift = document.querySelector<HTMLElement>(".confetti-drift")!;
+    expect(drift).not.toBeNull();
+    const bare = () => (drift.style.clipPath.match(/ 100%,/g)?.length ?? 1) - 1;
+    expect(bare()).toBe(0);
+
+    document.dispatchEvent(
+      new PointerEvent("pointermove", {
+        pointerType: "mouse",
+        clientX: 0,
+        clientY: 19,
+      }),
+    );
+    expect(bare()).toBeGreaterThan(0);
+
+    document.dispatchEvent(
+      new PointerEvent("pointermove", {
+        pointerType: "mouse",
+        clientX: 100,
+        clientY: 19,
+      }),
+    );
+    expect(bare()).toBe(64);
+    stop();
+  });
 });

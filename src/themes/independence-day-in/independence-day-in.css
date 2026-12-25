@@ -1,11 +1,10 @@
-/* Indian Independence Day: flowing saffron-white-green corner ribbons,
-   drifting tricolor petals, a stylized royal peacock with tricolor plaque,
-   and a blooming pink lotus. */
+/* Indian Independence Day: tricolor silk corner ribbons, saffron-white-green
+   petals accumulating into a brushable tricolor petal edge along the bottom. */
 .confetti-ind .ribbon-corner {
   position: absolute;
   top: 0;
-  width: clamp(130px, 18vw, 220px);
-  opacity: 0.86;
+  width: clamp(120px, 16vw, 200px);
+  opacity: 0.84;
 }
 .confetti-ind .ribbon-corner.left {
   left: 0;
@@ -23,35 +22,26 @@
   height: var(--h);
   border-radius: 60% 40% 70% 30%;
   background: var(--c);
-  opacity: 0.72;
+  opacity: calc(0.42 + 0.42 * var(--near));
   animation:
-    confetti-ind-fall var(--dur) var(--start) linear infinite,
+    confetti-ind-fall calc(24s - 10s * var(--near)) var(--start) linear infinite,
     confetti-ind-sway 4.4s var(--start) ease-in-out infinite alternate;
 }
 
-.confetti-ind-cast .peacock-wrap {
-  right: clamp(14px, 3vw, 48px);
-}
-.confetti-ind-cast .lotus-wrap {
-  left: clamp(14px, 3vw, 48px);
-}
-.confetti-ind-cast .peacock-wrap svg {
-  width: clamp(72px, 8.8vw, 94px);
-}
-.confetti-ind-cast .lotus-wrap svg {
-  width: clamp(58px, 7.2vw, 74px);
+.confetti-ind .confetti-drift {
+  background: linear-gradient(
+      90deg,
+      light-dark(#fdba74, #8a430c) 0%,
+      light-dark(#f1f5f9, #475569) 50%,
+      light-dark(#86efac, #14532d) 100%
+    )
+    bottom / 100% calc(var(--deepest) * 100%) no-repeat;
+  opacity: 0.85;
 }
 
-.confetti-ind-sign {
-  --sign-bg: light-dark(#ffffff, #18202c);
-  --sign-ink: light-dark(#1e3a8a, #f8fafc);
-  --sign-border: #1e3a8a;
-  --sign-post: #138808;
-  --sign-tilt: -1.4deg;
-  box-shadow:
-    inset 0 3.5px 0 #ff9933,
-    inset 0 -3.5px 0 #138808,
-    0 4px 12px -3px rgba(0, 0, 0, 0.2);
+.confetti-ind .confetti-scatter {
+  border-radius: 60% 40% 70% 30%;
+  background: var(--c);
 }
 
 @media (prefers-reduced-motion: reduce) {
