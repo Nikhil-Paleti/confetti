@@ -1,0 +1,2 @@
+# LF everywhere, so dev.sh runs as it is in WSL and Docker.
+* text=auto eol=lf
