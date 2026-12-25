@@ -58,6 +58,16 @@ export const themes: ThemeEntry[] = [
     load: () => import("./july-fourth").then((m) => m.julyFourth),
   },
   {
+    id: "christmas",
+    name: "Christmas",
+    greeting: "Merry Christmas!",
+    when: "Dec 24 – Dec 25",
+    accent: "#dc2626",
+    calendarOrder: 11,
+    runsOn: schedule.christmas,
+    load: () => import("./christmas").then((m) => m.christmas),
+  },
+  {
     id: "sankranti",
     name: "Makar Sankranti / Pongal",
     greeting: "Happy Sankranti!",

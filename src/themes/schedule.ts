@@ -79,6 +79,8 @@ export const schedule = {
     const d = day.getDate();
     return d >= thu && d <= thu + 1;
   },
+  /** Christmas Eve and Christmas Day (Dec 24 – Dec 25). */
+  christmas: (day: Date) => isFixedRange(day, 12, 24, 12, 25),
   /**
    * True from the Monday of Black Friday's week through January 10. A week
    * whose Monday is November 19 or later has the fourth Thursday,
