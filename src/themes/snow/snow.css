@@ -1,0 +1,116 @@
+/* In front of the page, so an app's panels don't hide it, but blended so that
+   text and controls show through. */
+.confetti-snow {
+  --pile: clamp(32px, 5vw, 56px);
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  mix-blend-mode: multiply;
+  overflow: hidden;
+  pointer-events: none;
+  animation: confetti-snow-show 0.5s;
+}
+[data-theme="dark"] .confetti-snow {
+  mix-blend-mode: screen;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .confetti-snow {
+    mix-blend-mode: screen;
+  }
+}
+.confetti-snow i {
+  --size: calc(3px + 4px * var(--near));
+  position: absolute;
+  top: -8px;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: light-dark(#c5c6ca, #45474a);
+  opacity: calc(0.5 + 0.5 * var(--near));
+  animation:
+    confetti-snow-fall calc(30s - 15s * var(--near)) var(--start) linear
+      infinite,
+    confetti-snow-sway 4s var(--start) ease-in-out infinite alternate;
+}
+/* The pile: a cool white in every accent. */
+.confetti-snow div {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--pile);
+  background: linear-gradient(
+      light-dark(#cddde8, #434f53),
+      light-dark(#edf4f8, #232c2f)
+    )
+    bottom / 100% calc(var(--deepest) * 100%) no-repeat;
+  transition: clip-path var(--pace, 1s);
+}
+/* The characters, behind the pile's front. "down" is into the snow. */
+.confetti-snow b {
+  --edge: clamp(12px, 3vw, 56px);
+  position: absolute;
+  right: var(--edge);
+  bottom: calc(var(--depth) * var(--pile) - 7px);
+  width: clamp(50px, 7vw, 72px);
+  transition: bottom var(--pace, 1s);
+}
+.confetti-snow b:nth-of-type(even) {
+  --edge: calc(clamp(12px, 3vw, 56px) + clamp(54px, 7.6vw, 76px));
+}
+.confetti-snow .left {
+  right: auto;
+  left: var(--edge);
+}
+.confetti-snow svg {
+  display: block;
+  overflow: visible;
+  transition: translate 0.5s 0.4s cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+.confetti-snow .down svg {
+  translate: 0 calc(100% + var(--pile));
+  transition: translate 0.25s cubic-bezier(0.3, 0, 0.8, 0.15);
+}
+.confetti-snow .eyes {
+  transform-box: stroke-box;
+  transform-origin: center;
+  animation: confetti-snow-blink 5s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti-snow i {
+    display: none;
+  }
+  .confetti-snow * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media print {
+  .confetti-snow {
+    display: none;
+  }
+}
+
+@keyframes confetti-snow-show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes confetti-snow-fall {
+  to {
+    transform: translateY(calc(100vh + 16px));
+  }
+}
+@keyframes confetti-snow-blink {
+  98% {
+    scale: 1 0.1;
+  }
+  96%,
+  100% {
+    scale: 1;
+  }
+}
+@keyframes confetti-snow-sway {
+  to {
+    translate: 24px;
+  }
+}
