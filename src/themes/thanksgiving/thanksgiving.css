@@ -1,0 +1,72 @@
+/* Thanksgiving: tumbling autumn maple and oak leaves, a plump cartoon turkey
+   holding a harvest-oak wooden sign, and an acorn-clutching squirrel. */
+.confetti-thanksgiving .leaf {
+  position: absolute;
+  top: -28px;
+  left: var(--x);
+  width: var(--size);
+  opacity: var(--alpha);
+  animation:
+    confetti-leaf-fall var(--dur) var(--start) linear infinite,
+    confetti-leaf-sway 5s var(--start) ease-in-out infinite alternate;
+}
+
+.confetti-thanksgiving .leaf svg {
+  display: block;
+  width: 100%;
+  animation: confetti-leaf-tumble var(--spin) var(--start) linear infinite;
+}
+
+.confetti-thanksgiving-cast .turkey-wrap {
+  right: clamp(14px, 3vw, 48px);
+}
+.confetti-thanksgiving-cast .squirrel-wrap {
+  left: clamp(14px, 3vw, 48px);
+}
+.confetti-thanksgiving-cast .turkey-wrap svg {
+  width: clamp(68px, 8.4vw, 88px);
+}
+.confetti-thanksgiving-cast .squirrel-wrap svg {
+  width: clamp(58px, 7.2vw, 76px);
+}
+
+.confetti-thanksgiving-sign {
+  --sign-bg: light-dark(#fef3c7, #2c1a0c);
+  --sign-ink: light-dark(#7c2d12, #fde68a);
+  --sign-border: #d97706;
+  --sign-post: #92400e;
+  --sign-tilt: -1.5deg;
+}
+
+.confetti-thanksgiving-sign::before {
+  content: "🍁";
+  margin-right: 5px;
+  font-size: 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-thanksgiving .leaf {
+    display: none;
+  }
+}
+
+@keyframes confetti-leaf-fall {
+  to {
+    transform: translateY(calc(100vh + 40px));
+  }
+}
+
+@keyframes confetti-leaf-sway {
+  from {
+    translate: -22px;
+  }
+  to {
+    translate: 26px;
+  }
+}
+
+@keyframes confetti-leaf-tumble {
+  to {
+    transform: rotate(360deg);
+  }
+}

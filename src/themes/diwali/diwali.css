@@ -1,0 +1,104 @@
+/* Diwali: marigold toran garlands in upper corners, rising golden sparkler
+   stars, flickering terracotta diyas, and a festive baby elephant with a
+   gold-rimmed rangoli greeting plaque. */
+.confetti-diwali .toran {
+  position: absolute;
+  top: -2px;
+  width: clamp(135px, 18vw, 220px);
+  opacity: 0.92;
+}
+.confetti-diwali .toran.left {
+  left: 0;
+}
+.confetti-diwali .toran.right {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.confetti-diwali .spark {
+  position: absolute;
+  left: var(--x);
+  bottom: -10px;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fef08a, #f59e0b 65%, transparent);
+  box-shadow: 0 0 8px 1px rgba(251, 191, 36, 0.55);
+  opacity: 0.78;
+  animation:
+    confetti-diwali-rise var(--dur) var(--start) linear infinite,
+    confetti-diwali-sway 4.8s var(--start) ease-in-out infinite alternate;
+}
+
+.confetti-diwali-cast .elephant-wrap {
+  right: clamp(14px, 3vw, 48px);
+}
+.confetti-diwali-cast .diyas-wrap {
+  left: clamp(14px, 3vw, 48px);
+}
+.confetti-diwali-cast .elephant-wrap svg {
+  width: clamp(64px, 8vw, 84px);
+}
+.confetti-diwali-cast .diyas-wrap svg {
+  width: clamp(86px, 10vw, 112px);
+}
+
+.confetti-diwali-cast .flame {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: confetti-diya-flicker 1.4s var(--fdelay, 0s) ease-in-out infinite
+    alternate;
+}
+
+.confetti-diwali-sign {
+  --sign-bg: linear-gradient(135deg, #7f1d1d, #9a3412);
+  --sign-ink: #fef08a;
+  --sign-border: #fbbf24;
+  --sign-post: #d97706;
+  --sign-tilt: -1.4deg;
+  box-shadow:
+    0 4px 16px -3px rgba(217, 119, 6, 0.4),
+    inset 0 0 0 1px rgba(254, 240, 138, 0.3);
+}
+
+.confetti-diwali-sign::before {
+  content: "🪔";
+  margin-right: 5px;
+  font-size: 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-diwali .spark {
+    display: none;
+  }
+}
+
+@keyframes confetti-diwali-rise {
+  to {
+    transform: translateY(calc(-100vh - 20px));
+  }
+}
+
+@keyframes confetti-diwali-sway {
+  from {
+    translate: -14px;
+  }
+  to {
+    translate: 16px;
+  }
+}
+
+@keyframes confetti-diya-flicker {
+  0% {
+    transform: scale(0.92, 0.94) rotate(-2.5deg);
+    opacity: 0.88;
+  }
+  50% {
+    transform: scale(1.06, 1.08) rotate(2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.96, 1.02) rotate(-1.5deg);
+    opacity: 0.94;
+  }
+}

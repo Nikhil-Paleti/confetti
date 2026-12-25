@@ -1,0 +1,128 @@
+/* Shared base styles for characters and in-world greeting signs.
+   All themes compose this with their own sign material, colors, and animations. */
+.confetti-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  overflow: hidden;
+  pointer-events: none;
+  animation: confetti-fade-in 0.5s ease-out;
+}
+
+.confetti-cast {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  overflow: hidden;
+  pointer-events: none;
+  animation: confetti-fade-in 0.5s ease-out;
+}
+
+.confetti-actor {
+  position: absolute;
+  bottom: 0;
+  transition: translate 0.5s 0.3s cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+.confetti-actor.down {
+  translate: 0 calc(100% + 48px);
+  transition: translate 0.25s cubic-bezier(0.3, 0, 0.8, 0.15);
+}
+
+.confetti-actor svg {
+  display: block;
+  overflow: visible;
+}
+
+.confetti-actor .eyes {
+  transform-box: stroke-box;
+  transform-origin: center;
+  animation: confetti-blink 5.2s infinite;
+}
+
+/* Miniature wooden/parchment/festive sign held beside or by a character. */
+.confetti-sign {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 11px 6px;
+  border-radius: 7px;
+  font:
+    600 11.5px / 1.15 system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: var(--sign-ink, #2a1f16);
+  background: var(--sign-bg, #fbf3e4);
+  border: 1.5px solid var(--sign-border, #c89f68);
+  box-shadow:
+    0 3px 10px -3px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transform-origin: bottom center;
+  transform: rotate(var(--sign-tilt, -1.5deg));
+}
+
+.confetti-sign::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 4px;
+  height: 22px;
+  margin-left: -2px;
+  background: var(--sign-post, #9f6f3e);
+  border-radius: 0 0 2px 2px;
+  z-index: -1;
+}
+
+/* Paired actor + sign holder along bottom corners */
+.confetti-greeter {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.confetti-greeter .confetti-sign {
+  margin-bottom: 18px;
+}
+
+@media (max-width: 520px) {
+  .confetti-sign {
+    font-size: 10.5px;
+    padding: 4px 8px 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-stage *,
+  .confetti-cast * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .confetti-stage,
+  .confetti-cast {
+    display: none !important;
+  }
+}
+
+@keyframes confetti-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes confetti-blink {
+  98% {
+    scale: 1 0.1;
+  }
+  96%,
+  100% {
+    scale: 1;
+  }
+}

@@ -1,0 +1,124 @@
+/* Holi: soft translucent gulal watercolor powder clouds, drifting pigment
+   motes, mouse color puffs, a color-splashed puppy, and gulal bowls. */
+.confetti-holi {
+  mix-blend-mode: multiply;
+}
+[data-theme="dark"] .confetti-holi {
+  mix-blend-mode: screen;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .confetti-holi {
+    mix-blend-mode: screen;
+  }
+}
+
+.confetti-holi .cloud {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--c) 0%, transparent 70%);
+  opacity: 0.22;
+  animation: confetti-holi-breathe var(--dur) var(--delay) ease-in-out infinite
+    alternate;
+}
+
+.confetti-holi .mote {
+  position: absolute;
+  left: var(--x);
+  top: -10px;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: var(--c);
+  opacity: 0.65;
+  animation:
+    confetti-holi-fall var(--dur) var(--start) linear infinite,
+    confetti-holi-sway 3.6s var(--start) ease-in-out infinite alternate;
+}
+
+.confetti-holi .puff {
+  position: fixed;
+  left: var(--x);
+  top: var(--y);
+  width: 58px;
+  height: 58px;
+  margin: -29px 0 0 -29px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--c) 0%, transparent 72%);
+  animation: confetti-holi-puff 0.95s ease-out forwards;
+}
+
+.confetti-holi-cast .pup-wrap {
+  right: clamp(14px, 3vw, 48px);
+}
+.confetti-holi-cast .bowls-wrap {
+  left: clamp(14px, 3vw, 48px);
+}
+.confetti-holi-cast .pup-wrap svg {
+  width: clamp(60px, 7.6vw, 78px);
+}
+.confetti-holi-cast .bowls-wrap svg {
+  width: clamp(66px, 8vw, 84px);
+}
+
+.confetti-holi-sign {
+  --sign-bg: light-dark(#ffffff, #1e1b24);
+  --sign-ink: light-dark(#86198f, #f5d0fe);
+  --sign-border: #ec4899;
+  --sign-post: #0ea5e9;
+  --sign-tilt: 1.5deg;
+  background-image:
+    radial-gradient(
+      circle at 8% 18%,
+      rgba(236, 72, 153, 0.28),
+      transparent 45%
+    ),
+    radial-gradient(
+      circle at 92% 82%,
+      rgba(20, 184, 166, 0.28),
+      transparent 45%
+    ),
+    radial-gradient(circle at 84% 12%, rgba(250, 204, 21, 0.3), transparent 40%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-holi .mote {
+    display: none;
+  }
+}
+
+@keyframes confetti-holi-breathe {
+  from {
+    transform: scale(0.92) translate(0, 0);
+  }
+  to {
+    transform: scale(1.12) translate(14px, -10px);
+  }
+}
+
+@keyframes confetti-holi-fall {
+  to {
+    transform: translateY(calc(100vh + 18px));
+  }
+}
+
+@keyframes confetti-holi-sway {
+  to {
+    translate: 26px;
+  }
+}
+
+@keyframes confetti-holi-puff {
+  0% {
+    opacity: 0.48;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}

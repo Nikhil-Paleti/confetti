@@ -1,0 +1,94 @@
+/* Halloween: gliding bats, subtle glowing crescent moon, friendly bobbing
+   ghost holding a crooked spooky sign, and a grinning jack-o'-lantern + cat. */
+.confetti-halloween .moon {
+  position: absolute;
+  top: clamp(14px, 3vh, 32px);
+  left: clamp(16px, 3.5vw, 52px);
+  width: clamp(42px, 5vw, 58px);
+  opacity: 0.85;
+  filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.45));
+}
+
+.confetti-halloween .bat {
+  position: absolute;
+  top: var(--y);
+  left: -48px;
+  width: var(--size);
+  opacity: 0.72;
+  animation:
+    confetti-bat-fly var(--dur) var(--start) linear infinite,
+    confetti-bat-bob 2.2s var(--start) ease-in-out infinite alternate;
+}
+
+.confetti-halloween .bat svg {
+  display: block;
+  width: 100%;
+  animation: confetti-bat-flap 0.45s ease-in-out infinite alternate;
+}
+
+.confetti-halloween-cast .ghost-wrap {
+  right: clamp(14px, 3vw, 48px);
+}
+.confetti-halloween-cast .pumpkin-wrap {
+  left: clamp(14px, 3vw, 48px);
+}
+.confetti-halloween-cast .ghost-wrap svg {
+  width: clamp(56px, 7.2vw, 74px);
+  animation: confetti-ghost-float 3.2s ease-in-out infinite alternate;
+}
+.confetti-halloween-cast .pumpkin-wrap svg {
+  width: clamp(72px, 8.8vw, 94px);
+}
+
+.confetti-halloween-sign {
+  --sign-bg: light-dark(#2e1065, #1e1b4b);
+  --sign-ink: #fed7aa;
+  --sign-border: #f97316;
+  --sign-post: #475569;
+  --sign-tilt: 2.6deg;
+}
+
+.confetti-halloween-sign::before {
+  content: "☾";
+  margin-right: 5px;
+  color: #fbbf24;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-halloween .bat {
+    display: none;
+  }
+}
+
+@keyframes confetti-bat-fly {
+  to {
+    transform: translateX(calc(100vw + 96px));
+  }
+}
+
+@keyframes confetti-bat-bob {
+  from {
+    translate: 0 -10px;
+  }
+  to {
+    translate: 0 12px;
+  }
+}
+
+@keyframes confetti-bat-flap {
+  from {
+    transform: scaleY(0.75);
+  }
+  to {
+    transform: scaleY(1.1);
+  }
+}
+
+@keyframes confetti-ghost-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-6px);
+  }
+}

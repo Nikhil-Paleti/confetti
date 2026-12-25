@@ -1,0 +1,142 @@
+/* Christmas: draped twinkling fairy string lights along the top edge, gentle
+   snowflakes, a red-nosed reindeer with a candy-cane wooden sign, and a mini pine. */
+.confetti-xmas-lights {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 32px;
+  z-index: 2147483647;
+  pointer-events: none;
+  overflow: hidden;
+  animation: confetti-fade-in 0.5s ease-out;
+}
+
+.confetti-xmas-lights svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.confetti-xmas-lights .bulb {
+  animation: confetti-xmas-twinkle 2.8s var(--delay, 0s) ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.confetti-xmas-snow {
+  mix-blend-mode: multiply;
+}
+[data-theme="dark"] .confetti-xmas-snow {
+  mix-blend-mode: screen;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .confetti-xmas-snow {
+    mix-blend-mode: screen;
+  }
+}
+
+.confetti-xmas-snow i {
+  --size: calc(3px + 3.5px * var(--near));
+  position: absolute;
+  top: -8px;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: light-dark(#c5cbd4, #5a6370);
+  opacity: calc(0.45 + 0.45 * var(--near));
+  animation:
+    confetti-xmas-fall calc(28s - 12s * var(--near)) var(--start) linear
+      infinite,
+    confetti-xmas-sway 4.5s var(--start) ease-in-out infinite alternate;
+}
+
+.confetti-xmas-cast .deer-wrap {
+  right: clamp(14px, 3vw, 48px);
+}
+.confetti-xmas-cast .tree-wrap {
+  left: clamp(14px, 3vw, 48px);
+}
+.confetti-xmas-cast .deer-wrap svg {
+  width: clamp(60px, 7.6vw, 80px);
+}
+.confetti-xmas-cast .tree-wrap svg {
+  width: clamp(54px, 7vw, 72px);
+}
+
+.confetti-xmas-cast .nose {
+  animation: confetti-xmas-glow 2.4s ease-in-out infinite;
+}
+
+.confetti-xmas-sign {
+  --sign-bg: light-dark(#fff9f0, #231915);
+  --sign-ink: light-dark(#991b1b, #fde68a);
+  --sign-border: #dc2626;
+  --sign-post: repeating-linear-gradient(
+    -45deg,
+    #dc2626 0 4px,
+    #ffffff 4px 8px
+  );
+  --sign-tilt: -1.8deg;
+}
+
+.confetti-xmas-sign::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #16a34a;
+  box-shadow: 4px -2px 0 -1px #dc2626;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-xmas-snow i {
+    display: none;
+  }
+  .confetti-xmas-lights .bulb,
+  .confetti-xmas-cast .nose {
+    animation: none !important;
+  }
+}
+
+@media print {
+  .confetti-xmas-lights {
+    display: none !important;
+  }
+}
+
+@keyframes confetti-xmas-twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes confetti-xmas-glow {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 5px #ef4444);
+  }
+}
+
+@keyframes confetti-xmas-fall {
+  to {
+    transform: translateY(calc(100vh + 16px));
+  }
+}
+
+@keyframes confetti-xmas-sway {
+  to {
+    translate: 20px;
+  }
+}

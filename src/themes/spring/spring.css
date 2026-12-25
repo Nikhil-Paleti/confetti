@@ -1,0 +1,91 @@
+/* Spring / Cherry Blossoms: drifting notched sakura petals, a corner blossom
+   branch, a cozy calico cat with a blossom-wood plaque, and a tulip frog. */
+.confetti-spring .branch {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  width: clamp(130px, 18vw, 220px);
+  opacity: 0.9;
+  transform-origin: top right;
+  animation: confetti-spring-breeze 7s ease-in-out infinite alternate;
+}
+
+.confetti-spring .petal {
+  position: absolute;
+  top: -20px;
+  left: var(--x);
+  width: var(--size);
+  opacity: var(--alpha);
+  animation:
+    confetti-petal-fall var(--dur) var(--start) linear infinite,
+    confetti-petal-drift 5.5s var(--start) ease-in-out infinite alternate;
+}
+
+.confetti-spring .petal svg {
+  display: block;
+  width: 100%;
+  animation: confetti-petal-spin var(--spin) var(--start) linear infinite;
+}
+
+.confetti-spring-cast .cat-wrap {
+  right: clamp(14px, 3vw, 48px);
+}
+.confetti-spring-cast .frog-wrap {
+  left: clamp(14px, 3vw, 48px);
+}
+.confetti-spring-cast .cat-wrap svg {
+  width: clamp(60px, 7.6vw, 78px);
+}
+.confetti-spring-cast .frog-wrap svg {
+  width: clamp(54px, 6.8vw, 70px);
+}
+
+.confetti-spring-sign {
+  --sign-bg: light-dark(#fff5f7, #27171d);
+  --sign-ink: light-dark(#831843, #fbcfe8);
+  --sign-border: #f9a8d4;
+  --sign-post: #9d5b49;
+  --sign-tilt: -1.6deg;
+}
+
+.confetti-spring-sign::before {
+  content: "✿";
+  margin-right: 5px;
+  color: #f472b6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-spring .petal {
+    display: none;
+  }
+}
+
+@keyframes confetti-spring-breeze {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-2.5deg);
+  }
+}
+
+@keyframes confetti-petal-fall {
+  to {
+    transform: translate(var(--wind), calc(100vh + 30px));
+  }
+}
+
+@keyframes confetti-petal-drift {
+  from {
+    translate: -18px;
+  }
+  to {
+    translate: 24px;
+  }
+}
+
+@keyframes confetti-petal-spin {
+  to {
+    transform: rotate(360deg) rotateX(180deg);
+  }
+}

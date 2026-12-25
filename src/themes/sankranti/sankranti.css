@@ -1,0 +1,91 @@
+/* Makar Sankranti / Pongal: colorful diamond kites gliding on breezes, a
+   smiling terracotta Pongal pot with steam, and festive marigold bunting sign. */
+.confetti-sankranti .kite {
+  position: absolute;
+  left: var(--x);
+  bottom: -90px;
+  width: var(--size);
+  opacity: 0.88;
+  animation:
+    confetti-kite-rise var(--dur) var(--start) linear infinite,
+    confetti-kite-bob 4.2s var(--start) ease-in-out infinite alternate;
+}
+
+.confetti-sankranti .kite svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  transform: rotate(calc(var(--tilt) + var(--gust, 0deg)));
+  transition: transform 0.6s ease-out;
+}
+
+.confetti-sankranti-cast .pot-wrap {
+  right: clamp(14px, 3vw, 48px);
+}
+.confetti-sankranti-cast .spool-wrap {
+  left: clamp(14px, 3vw, 48px);
+}
+.confetti-sankranti-cast .pot-wrap svg {
+  width: clamp(60px, 7.5vw, 78px);
+}
+.confetti-sankranti-cast .spool-wrap svg {
+  width: clamp(54px, 6.8vw, 70px);
+}
+
+.confetti-sankranti-cast .steam {
+  animation: confetti-steam 3s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+
+.confetti-sankranti-sign {
+  --sign-bg: light-dark(#fff7ed, #2a180a);
+  --sign-ink: light-dark(#9a3412, #fed7aa);
+  --sign-border: #f97316;
+  --sign-post: #c2410c;
+  --sign-tilt: -1.6deg;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(249, 115, 22, 0.16) 0 10px,
+    rgba(236, 72, 153, 0.14) 10px 20px,
+    rgba(20, 184, 166, 0.14) 20px 30px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-sankranti .kite {
+    bottom: auto;
+    top: var(--rest-y);
+    animation: none !important;
+  }
+}
+
+@keyframes confetti-kite-rise {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(var(--drift), calc(-100vh - 140px));
+  }
+}
+
+@keyframes confetti-kite-bob {
+  from {
+    translate: -14px 0;
+  }
+  to {
+    translate: 18px 0;
+  }
+}
+
+@keyframes confetti-steam {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translateY(0) scaleY(0.95);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translateY(-4px) scaleY(1.06);
+  }
+}
