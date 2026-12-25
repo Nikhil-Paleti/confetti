@@ -88,6 +88,16 @@ export const themes: ThemeEntry[] = [
     load: () => import("./new-year").then((m) => m.newYear),
   },
   {
+    id: "diwali",
+    name: "Diwali",
+    greeting: "Happy Diwali!",
+    when: "Oct–Nov (Lunar)",
+    accent: "#f59e0b",
+    calendarOrder: 9,
+    runsOn: schedule.diwali,
+    load: () => import("./diwali").then((m) => m.diwali),
+  },
+  {
     id: "lunar-new-year",
     name: "Lunar New Year",
     greeting: "Happy Lunar New Year!",
