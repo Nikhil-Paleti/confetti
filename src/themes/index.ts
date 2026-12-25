@@ -58,6 +58,17 @@ export const themes: ThemeEntry[] = [
     load: () => import("./july-fourth").then((m) => m.julyFourth),
   },
   {
+    id: "independence-day-in",
+    name: "Indian Independence Day",
+    greeting: "Happy Independence Day!",
+    when: "Aug 15",
+    accent: "#ff9933",
+    calendarOrder: 8,
+    runsOn: schedule.independenceDayIn,
+    load: () =>
+      import("./independence-day-in").then((m) => m.independenceDayIn),
+  },
+  {
     id: "sankranti",
     name: "Makar Sankranti / Pongal",
     greeting: "Happy Sankranti!",

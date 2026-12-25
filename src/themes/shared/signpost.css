@@ -180,6 +180,26 @@
   --tilt: -1.5deg;
 }
 
+/* Indian Independence Day: crisp ivory/slate with chakra-navy trim and tricolor pins */
+.confetti-signpost--independence-day-in {
+  --board-bg: light-dark(#fffefb, #1b2232);
+  --board-edge: light-dark(#1d4ed8, #60a5fa);
+  --board-ink: light-dark(#1e3a8a, #e0f2fe);
+  --post-wood: light-dark(#8b5a2b, #5e4228);
+  --post-shadow: light-dark(#5d3b1b, #3d2a19);
+  --nail: #ff9933;
+  --tilt: -1.6deg;
+}
+
+.confetti-signpost--independence-day-in .confetti-signpost-board {
+  border-top-color: #ff9933;
+  border-bottom-color: #138808;
+}
+
+.confetti-signpost--independence-day-in .confetti-signpost-board::after {
+  background: #138808;
+}
+
 @media (max-width: 560px) {
   .confetti-signpost--snow {
     left: 0;
