@@ -27,6 +27,18 @@
   animation: confetti-signpost-wobble 0.65s ease-out;
 }
 
+.confetti-signpost-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.confetti-signpost-main[hidden],
+.confetti-signpost-restore[hidden] {
+  display: none !important;
+}
+
 .confetti-signpost-board {
   position: relative;
   display: inline-flex;
@@ -44,10 +56,94 @@
     sans-serif;
   letter-spacing: 0.01em;
   white-space: nowrap;
+  pointer-events: auto;
   transform: rotate(var(--tilt));
   box-shadow:
     0 5px 14px -5px rgba(0, 0, 0, 0.28),
     inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Subtle close button perched on the top-right corner of the wooden plank */
+.confetti-signpost-close {
+  appearance: none;
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1.5px solid var(--board-edge);
+  background: var(--board-bg);
+  color: var(--board-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 0.48;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  transition:
+    opacity 0.18s ease,
+    transform 0.15s ease;
+}
+
+.confetti-signpost-close::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+.confetti-signpost-board:hover .confetti-signpost-close,
+.confetti-signpost-close:hover,
+.confetti-signpost-close:focus-visible {
+  opacity: 1;
+}
+
+.confetti-signpost-close:hover {
+  transform: scale(1.1);
+}
+
+/* Quiet rounded wooden floor tab peeking from the bottom edge to restore */
+.confetti-signpost-restore {
+  appearance: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  min-width: 34px;
+  padding: 2px 9px 4px;
+  border-radius: 8px 8px 0 0;
+  border: 1.5px solid var(--board-edge);
+  border-bottom: none;
+  background: var(--board-bg);
+  color: var(--board-ink);
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 0.64;
+  box-shadow: 0 -2px 10px -3px rgba(0, 0, 0, 0.24);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.confetti-signpost-restore::before {
+  content: "";
+  position: absolute;
+  inset: -8px -6px 0;
+}
+
+.confetti-signpost-restore:hover,
+.confetti-signpost-restore:focus-visible {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+.confetti-signpost-close:focus-visible,
+.confetti-signpost-restore:focus-visible {
+  outline: 2px solid var(--board-edge);
+  outline-offset: 2px;
 }
 
 /* Tiny nail heads on either end of the wooden plank */
@@ -67,6 +163,7 @@
   width: 7px;
   height: 24px;
   margin-top: -2px;
+  pointer-events: none;
   background: linear-gradient(
     to bottom,
     var(--post-shadow) 0 4px,
@@ -84,6 +181,10 @@
   --post-wood: light-dark(#a0673a, #54667d);
   --post-shadow: light-dark(#7a4b27, #384659);
   --nail: light-dark(#7c522a, #94b3d8);
+}
+
+.confetti-signpost--snow.is-dismissed {
+  --post-right: clamp(18px, 3.2vw, 48px);
 }
 
 .confetti-signpost--snow .confetti-signpost-cap {
@@ -200,6 +301,12 @@
   background: #138808;
 }
 
+@media (hover: none) {
+  .confetti-signpost-close {
+    opacity: 0.82;
+  }
+}
+
 @media (max-width: 560px) {
   .confetti-signpost--snow {
     left: 0;
@@ -208,10 +315,21 @@
     margin-inline: auto;
     bottom: -2px;
   }
+  .confetti-signpost--snow.is-dismissed {
+    left: auto;
+    right: 16px;
+    margin-inline: 0;
+  }
   .confetti-signpost-board {
     font-size: 10px;
     padding: 5px 8px 6px;
     gap: 5px;
+  }
+  .confetti-signpost-close {
+    top: -7px;
+    right: -6px;
+    width: 16px;
+    height: 16px;
   }
   .confetti-signpost-post {
     height: 22px;
@@ -222,6 +340,10 @@
   .confetti-signpost,
   .confetti-signpost.wobble {
     animation: none !important;
+  }
+  .confetti-signpost-close,
+  .confetti-signpost-restore {
+    transition: none !important;
   }
 }
 

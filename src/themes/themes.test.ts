@@ -85,14 +85,38 @@ describe("every theme mounts cleanly and tears down with zero leaks", () => {
       expect(document.adoptedStyleSheets).toHaveLength(1);
       expect(document.body.children.length).toBeGreaterThan(0);
 
+      const signpost = document.querySelector(".confetti-signpost");
+      expect(signpost).not.toBeNull();
+      expect(signpost?.getAttribute("aria-hidden")).toBeNull();
+      expect(
+        signpost?.querySelector(".confetti-signpost-text")?.textContent,
+      ).toBe(theme.greeting);
+
       for (const child of document.body.children) {
+        if (child === signpost) continue;
         expect(child.getAttribute("aria-hidden")).toBe("true");
       }
 
-      const signpost = document.querySelector(".confetti-signpost");
-      expect(signpost).not.toBeNull();
-      expect(signpost?.getAttribute("aria-hidden")).toBe("true");
-      expect(signpost?.textContent).toBe(theme.greeting);
+      const closeBtn = signpost!.querySelector<HTMLButtonElement>(
+        ".confetti-signpost-close",
+      )!;
+      const restoreBtn = signpost!.querySelector<HTMLButtonElement>(
+        ".confetti-signpost-restore",
+      )!;
+      expect(restoreBtn.hidden).toBe(true);
+
+      // Hide via signpost close button: theme DOM tears down, restore tab appears.
+      closeBtn.click();
+      expect(signpost?.classList.contains("is-dismissed")).toBe(true);
+      expect(restoreBtn.hidden).toBe(false);
+      expect(document.body.children).toHaveLength(1);
+      expect(document.body.firstElementChild).toBe(signpost);
+
+      // Restore via floor tab: theme DOM remounts cleanly.
+      restoreBtn.click();
+      expect(signpost?.classList.contains("is-dismissed")).toBe(false);
+      expect(restoreBtn.hidden).toBe(true);
+      expect(document.body.children.length).toBeGreaterThan(1);
 
       stop();
       expect(document.body.children).toHaveLength(0);

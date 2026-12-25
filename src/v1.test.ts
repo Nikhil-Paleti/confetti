@@ -91,3 +91,41 @@ it("registers unique metadata for every celebration", () => {
     expect(entry.accent).toMatch(/^#[0-9a-f]{6}$/i);
   }
 });
+
+it("remembers dismissed state in sessionStorage and ignores it on preview overrides", async () => {
+  sessionStorage.clear();
+  const entry = fakeEntry("holiday", 5, "h {}");
+  vi.doMock("./themes", () => ({ themes: [entry], mountTheme }));
+  const { startConfetti } = await import("./v1");
+
+  const stop1 = await startConfetti(new Date(2027, 0, 5), "");
+  document
+    .querySelector<HTMLButtonElement>(".confetti-signpost-close")
+    ?.click();
+  expect(sessionStorage.getItem("confetti:dismissed")).toBe("holiday");
+  stop1?.();
+
+  // Reloading same day without override starts collapsed.
+  const stop2 = await startConfetti(new Date(2027, 0, 5), "");
+  expect(
+    document
+      .querySelector(".confetti-signpost")
+      ?.classList.contains("is-dismissed"),
+  ).toBe(true);
+  document
+    .querySelector<HTMLButtonElement>(".confetti-signpost-restore")
+    ?.click();
+  expect(sessionStorage.getItem("confetti:dismissed")).toBeNull();
+  stop2?.();
+
+  // Explicit ?confetti=<id> always starts open even if previously dismissed.
+  sessionStorage.setItem("confetti:dismissed", "holiday");
+  const stop3 = await startConfetti(new Date(2027, 0, 5), "?confetti=holiday");
+  expect(
+    document
+      .querySelector(".confetti-signpost")
+      ?.classList.contains("is-dismissed"),
+  ).toBe(false);
+  stop3?.();
+  sessionStorage.clear();
+});

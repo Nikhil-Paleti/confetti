@@ -1,13 +1,46 @@
 import { prefersReducedMotion } from "./mount";
 
+export interface SignpostOptions {
+  greeting: string;
+  themeId: string;
+  themeName: string;
+  initialDismissed?: boolean;
+  onDismiss: () => void;
+  onRestore: () => void;
+}
+
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function makeSvg(viewBox: string, size: number, pathD: string): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", viewBox);
+  svg.setAttribute("width", String(size));
+  svg.setAttribute("height", String(size));
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(SVG_NS, "path");
+  path.setAttribute("d", pathD);
+  path.setAttribute("stroke-width", "1.75");
+  svg.append(path);
+  return svg;
+}
+
 /**
  * Plants a small wooden greeting signpost along the bottom floor edge of the
- * viewport. Brushing the mouse past it gives it a gentle damped wobble.
+ * viewport with a subtle close button and a quiet floor tab to restore the
+ * celebration. Brushing the mouse past the signpost gives it a gentle wobble.
  */
-export function mountSignpost(greeting: string, themeId: string): () => void {
+export function mountSignpost(options: SignpostOptions): () => void {
+  const { greeting, themeId, themeName, onDismiss, onRestore } = options;
+
   const root = document.createElement("div");
   root.className = `confetti-signpost confetti-signpost--${themeId}`;
-  root.setAttribute("aria-hidden", "true");
+
+  const main = document.createElement("div");
+  main.className = "confetti-signpost-main";
 
   const board = document.createElement("div");
   board.className = "confetti-signpost-board";
@@ -15,26 +48,74 @@ export function mountSignpost(greeting: string, themeId: string): () => void {
   if (themeId === "snow") {
     const cap = document.createElement("span");
     cap.className = "confetti-signpost-cap";
+    cap.setAttribute("aria-hidden", "true");
     board.append(cap);
   }
 
   const label = document.createElement("span");
   label.className = "confetti-signpost-text";
   label.textContent = greeting;
-  board.append(label);
+
+  const closeBtn = document.createElement("button");
+  closeBtn.type = "button";
+  closeBtn.className = "confetti-signpost-close";
+  closeBtn.setAttribute("aria-label", `Hide ${themeName}`);
+  closeBtn.title = `Hide ${themeName}`;
+  closeBtn.append(makeSvg("0 0 10 10", 9, "M2 2 L8 8 M8 2 L2 8"));
+
+  board.append(label, closeBtn);
 
   const post = document.createElement("div");
   post.className = "confetti-signpost-post";
+  post.setAttribute("aria-hidden", "true");
 
-  root.append(board, post);
+  main.append(board, post);
+
+  const restoreBtn = document.createElement("button");
+  restoreBtn.type = "button";
+  restoreBtn.className = "confetti-signpost-restore";
+  restoreBtn.setAttribute("aria-label", `Show ${themeName}`);
+  restoreBtn.title = `Show ${themeName}`;
+  restoreBtn.append(makeSvg("0 0 12 12", 12, "M2.5 7.5 L6 4 L9.5 7.5"));
+
+  root.append(main, restoreBtn);
+
+  let dismissed = Boolean(options.initialDismissed);
+  const sync = () => {
+    root.classList.toggle("is-dismissed", dismissed);
+    main.hidden = dismissed;
+    restoreBtn.hidden = !dismissed;
+  };
+  sync();
   document.body.append(root);
+
+  const stopBubble = (e: Event) => e.stopPropagation();
+  closeBtn.addEventListener("pointerdown", stopBubble);
+  restoreBtn.addEventListener("pointerdown", stopBubble);
+
+  closeBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (dismissed) return;
+    dismissed = true;
+    sync();
+    onDismiss();
+  });
+
+  restoreBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!dismissed) return;
+    dismissed = false;
+    sync();
+    onRestore();
+  });
 
   let wobbleTimer: ReturnType<typeof setTimeout> | undefined;
   let lastX = 0;
   let wasInside = false;
 
   const onMove = (e: PointerEvent) => {
-    if (prefersReducedMotion() || e.pointerType !== "mouse") return;
+    if (dismissed || prefersReducedMotion() || e.pointerType !== "mouse")
+      return;
     const vx = e.clientX - lastX;
     lastX = e.clientX;
     const r = root.getBoundingClientRect();
