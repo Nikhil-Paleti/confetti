@@ -292,6 +292,17 @@
   --tilt: 2.8deg;
 }
 
+/* Diwali: royal maroon & antique brass finish */
+.confetti-signpost--diwali {
+  --board-bg: light-dark(#5c1424, #420d19);
+  --board-edge: #f59e0b;
+  --board-ink: #fef3c7;
+  --post-wood: light-dark(#7c4e18, #5c3a12);
+  --post-shadow: light-dark(#4f300c, #3b2408);
+  --nail: #fbbf24;
+  --tilt: -1.5deg;
+}
+
 @media (hover: none) {
   .confetti-signpost-close {
     opacity: 0.82;

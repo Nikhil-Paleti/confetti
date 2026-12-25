@@ -59,8 +59,15 @@ describe("celebration schedule and priority", () => {
     [2027, 7, 5, undefined],
     [2027, 10, 24, undefined],
     [2027, 10, 25, "halloween"],
+    [2027, 10, 26, "halloween"],
+    [2027, 10, 28, "diwali"],
+    [2027, 10, 29, "diwali"],
+    [2027, 10, 30, "diwali"],
     [2027, 10, 31, "halloween"],
     [2027, 11, 1, undefined],
+    [2026, 11, 7, "diwali"],
+    [2026, 11, 8, "diwali"],
+    [2026, 11, 9, "diwali"],
     [2027, 11, 22, "snow"],
   ])("picks %s-%s-%s -> %s", (y, m, d, expected) => {
     expect(pick(y, m, d)).toBe(expected);

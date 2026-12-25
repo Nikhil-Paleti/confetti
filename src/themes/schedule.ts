@@ -32,6 +32,23 @@ export const HOLI_DATES: Readonly<Record<number, readonly [number, number]>> = {
   2036: [3, 12],
 };
 
+/** Diwali (Lakshmi Puja / main night) (1-indexed [month, day]) for 2025–2036. */
+export const DIWALI_DATES: Readonly<Record<number, readonly [number, number]>> =
+  {
+    2025: [10, 20],
+    2026: [11, 8],
+    2027: [10, 29],
+    2028: [10, 17],
+    2029: [11, 5],
+    2030: [10, 26],
+    2031: [11, 14],
+    2032: [11, 2],
+    2033: [10, 22],
+    2034: [11, 10],
+    2035: [10, 30],
+    2036: [10, 19],
+  };
+
 export const schedule = {
   /** New Year's Eve through January 2. */
   newYear: (day: Date) => isFixedRange(day, 12, 31, 1, 2),
@@ -49,6 +66,8 @@ export const schedule = {
   julyFourth: (day: Date) => isFixedRange(day, 7, 4, 7, 4),
   /** Halloween week (Oct 25 – Oct 31). */
   halloween: (day: Date) => isFixedRange(day, 10, 25, 10, 31),
+  /** Chhoti Diwali through Govardhan Puja (3 days around Diwali night). */
+  diwali: (day: Date) => isWindowAround(day, DIWALI_DATES, 1, 1),
   /**
    * True from the Monday of Black Friday's week through January 10. A week
    * whose Monday is November 19 or later has the fourth Thursday,
