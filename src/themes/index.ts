@@ -78,6 +78,16 @@ export const themes: ThemeEntry[] = [
     load: () => import("./holi").then((m) => m.holi),
   },
   {
+    id: "thanksgiving",
+    name: "Thanksgiving",
+    greeting: "Happy Thanksgiving!",
+    when: "4th Thu of Nov",
+    accent: "#d97706",
+    calendarOrder: 10,
+    runsOn: schedule.thanksgiving,
+    load: () => import("./thanksgiving").then((m) => m.thanksgiving),
+  },
+  {
     id: "new-year",
     name: "New Year",
     greeting: "Happy New Year!",

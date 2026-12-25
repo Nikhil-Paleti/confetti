@@ -303,6 +303,17 @@
   --tilt: -1.5deg;
 }
 
+/* Thanksgiving: harvest oak & amber finish */
+.confetti-signpost--thanksgiving {
+  --board-bg: light-dark(#fdf1df, #2c1e12);
+  --board-edge: #d97706;
+  --board-ink: light-dark(#5c2d0c, #fde68a);
+  --post-wood: light-dark(#92400e, #6b3818);
+  --post-shadow: light-dark(#5c2808, #45230e);
+  --nail: #f59e0b;
+  --tilt: -1.7deg;
+}
+
 @media (hover: none) {
   .confetti-signpost-close {
     opacity: 0.82;

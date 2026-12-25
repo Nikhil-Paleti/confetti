@@ -8,6 +8,7 @@ import { newYear } from "./new-year";
 import { sankranti } from "./sankranti";
 import { snow } from "./snow";
 import { spring } from "./spring";
+import { thanksgiving } from "./thanksgiving";
 import { valentine } from "./valentine";
 
 /**
@@ -25,5 +26,6 @@ export const allThemes: Readonly<Record<string, Theme>> = {
   sankranti,
   snow,
   spring,
+  thanksgiving,
   valentine,
 };
