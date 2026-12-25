@@ -42,6 +42,12 @@ describe("celebration schedule and priority", () => {
     [2029, 2, 13, "lunar-new-year"],
     [2029, 2, 14, "valentine"],
     [2029, 2, 15, "lunar-new-year"],
+    [2026, 3, 2, undefined],
+    [2026, 3, 3, "holi"],
+    [2026, 3, 4, "holi"],
+    [2026, 3, 5, undefined],
+    [2027, 3, 21, "holi"],
+    [2027, 3, 22, "holi"],
     [2027, 6, 15, undefined],
     [2027, 11, 22, "snow"],
   ])("picks %s-%s-%s -> %s", (y, m, d, expected) => {
