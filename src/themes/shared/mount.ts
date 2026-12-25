@@ -2,17 +2,45 @@ import type { Theme } from "..";
 import { mountSignpost } from "./signpost";
 import signpostCss from "./signpost.css?raw";
 
+export interface MountOptions {
+  /** Mount initially collapsed to the quiet bottom-right restore tab. */
+  startDismissed?: boolean;
+  /** Called whenever the visitor hides or restores the celebration via signpost controls. */
+  onToggle?: (active: boolean) => void;
+}
+
 /**
  * Mounts a theme onto the current document using a CSP-safe adopted stylesheet,
- * plants its floor greeting signpost, and returns a cleanup function that tears
- * down the DOM, listeners, and adopted stylesheet cleanly.
+ * plants its floor greeting signpost with subtle hide/restore controls, and
+ * returns a cleanup function that tears down DOM, listeners, and stylesheet.
  */
-export function mountTheme(theme: Theme): () => void {
+export function mountTheme(theme: Theme, options?: MountOptions): () => void {
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(`${theme.css}\n${signpostCss}`);
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
-  const stopTheme = theme.start();
-  const stopSignpost = mountSignpost(theme.greeting, theme.id);
+
+  let active = !options?.startDismissed;
+  let stopTheme: (() => void) | void = active ? theme.start() : undefined;
+
+  const stopSignpost = mountSignpost({
+    greeting: theme.greeting,
+    themeId: theme.id,
+    themeName: theme.name,
+    initialDismissed: !active,
+    onDismiss: () => {
+      if (!active) return;
+      active = false;
+      stopTheme?.();
+      stopTheme = undefined;
+      options?.onToggle?.(false);
+    },
+    onRestore: () => {
+      if (active) return;
+      active = true;
+      stopTheme = theme.start();
+      options?.onToggle?.(true);
+    },
+  });
 
   let stopped = false;
   return () => {
@@ -20,6 +48,7 @@ export function mountTheme(theme: Theme): () => void {
     stopped = true;
     stopSignpost();
     stopTheme?.();
+    stopTheme = undefined;
     document.adoptedStyleSheets = document.adoptedStyleSheets.filter(
       (s) => s !== sheet,
     );

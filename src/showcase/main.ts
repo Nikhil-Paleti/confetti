@@ -85,7 +85,19 @@ function selectTheme(entry: ThemeEntry | undefined, syncUrl = true): void {
   updateButtons();
 
   const loaded = allThemes[entry.id];
-  if (loaded) activeStop = mountTheme(loaded);
+  if (loaded) {
+    const activeLabel =
+      todayTheme?.id === entry.id
+        ? "Active today"
+        : `Previewing · ${entry.when}`;
+    activeStop = mountTheme(loaded, {
+      onToggle: (active) => {
+        nowStatus.textContent = active
+          ? activeLabel
+          : "Hidden · Click bottom-right tab to restore";
+      },
+    });
+  }
 }
 
 for (const entry of ordered) {
