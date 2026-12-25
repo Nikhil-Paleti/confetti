@@ -41,6 +41,16 @@ interface Flash {
   maxLife: number;
 }
 
+interface Firefly {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  phase: number;
+  speed: number;
+  size: number;
+}
+
 export interface FireworksOptions {
   /** Vibrant jewel-toned palette calibrated for light backgrounds. */
   lightColors: readonly RGB[];
@@ -48,6 +58,8 @@ export interface FireworksOptions {
   darkColors: readonly RGB[];
   /** Average milliseconds between automatic ambient launches. */
   intervalMs?: number;
+  /** Optional warm-gold summer fireflies drifting in the bottom band. */
+  fireflies?: boolean;
 }
 
 /**
@@ -63,6 +75,7 @@ export function startFireworks({
   lightColors,
   darkColors,
   intervalMs = 2200,
+  fireflies = false,
 }: FireworksOptions): { canvas: HTMLCanvasElement; stop: () => void } {
   const canvas = document.createElement("canvas");
   canvas.className = "confetti-canvas";
@@ -262,8 +275,38 @@ export function startFireworks({
     );
   };
 
+  const bugs: Firefly[] = [];
+  if (fireflies) {
+    for (let i = 0; i < 18; i++) {
+      bugs.push({
+        x: Math.random() * width,
+        y: height - (20 + Math.random() * 105),
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.25,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.0018 + Math.random() * 0.0016,
+        size: 1.5 + Math.random() * 1.1,
+      });
+    }
+  }
+
+  const onMoveBugs = (e: PointerEvent) => {
+    if (still || !fireflies || e.pointerType !== "mouse") return;
+    for (const b of bugs) {
+      const dx = b.x - e.clientX;
+      const dy = b.y - e.clientY;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 110 && dist > 0.5) {
+        const push = (1 - dist / 110) * 0.45;
+        b.vx += (dx / dist) * push;
+        b.vy += (dy / dist) * push;
+      }
+    }
+  };
+
   addEventListener("resize", resize);
   addEventListener("pointerdown", onDown, { passive: true });
+  if (fireflies) addEventListener("pointermove", onMoveBugs, { passive: true });
 
   const drawStatic = () => {
     if (!ctx) return;
@@ -293,6 +336,19 @@ export function startFireworks({
         ctx.stroke();
       }
     }
+    if (fireflies) {
+      const dark = isDarkMode();
+      for (const b of bugs) {
+        const rad = b.size * 5;
+        const g = ctx.createRadialGradient(b.x, b.y, 0.5, b.x, b.y, rad);
+        g.addColorStop(0, rgba([253, 224, 71], dark ? 0.65 : 0.5));
+        g.addColorStop(1, rgba([253, 224, 71], 0));
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
   };
 
   if (still) {
@@ -308,6 +364,7 @@ export function startFireworks({
       stop: () => {
         removeEventListener("resize", onResizeStatic);
         removeEventListener("pointerdown", onDown);
+        if (fireflies) removeEventListener("pointermove", onMoveBugs);
         canvas.remove();
       },
     };
@@ -470,6 +527,45 @@ export function startFireworks({
       ctx.arc(s.x, s.y, s.size * 0.68 * (0.45 + 0.55 * t), 0, Math.PI * 2);
       ctx.fill();
     }
+
+    // Optional warm-gold bioluminescent summer fireflies drifting low
+    if (fireflies) {
+      for (const b of bugs) {
+        b.vx += Math.sin(now * 0.0009 + b.phase) * 0.012;
+        b.vy += Math.cos(now * 0.0011 + b.phase * 1.3) * 0.008;
+        b.vx *= 0.975;
+        b.vy *= 0.975;
+        b.x += b.vx;
+        b.y += b.vy;
+
+        const minY = height - 128;
+        const maxY = height - 20;
+        if (b.y < minY) b.vy += (minY - b.y) * 0.008;
+        if (b.y > maxY) b.vy -= (b.y - maxY) * 0.012;
+        if (b.x < -12) b.x = width + 12;
+        else if (b.x > width + 12) b.x = -12;
+
+        const pulse =
+          0.25 +
+          0.75 * Math.pow(0.5 + 0.5 * Math.sin(now * b.speed + b.phase), 2);
+        const haloR = b.size * (dark ? 7.5 : 5.2);
+        const g = ctx.createRadialGradient(b.x, b.y, 0.2, b.x, b.y, haloR);
+        const glow: RGB = dark ? [255, 232, 118] : [217, 148, 12];
+        g.addColorStop(0, rgba(glow, pulse * (dark ? 0.62 : 0.42)));
+        g.addColorStop(1, rgba(glow, 0));
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, haloR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = dark
+          ? rgba([255, 251, 214], pulse * 0.95)
+          : rgba([180, 108, 6], pulse * 0.78);
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.size * (0.7 + 0.3 * pulse), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
   };
 
   raf = requestAnimationFrame(tick);
@@ -482,6 +578,7 @@ export function startFireworks({
       cancelAnimationFrame(raf);
       removeEventListener("resize", resize);
       removeEventListener("pointerdown", onDown);
+      if (fireflies) removeEventListener("pointermove", onMoveBugs);
       canvas.remove();
     },
   };

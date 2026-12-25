@@ -45,6 +45,8 @@ export const schedule = {
   holi: (day: Date) => isWindowAround(day, HOLI_DATES, 1, 0),
   /** Spring & Cherry Blossoms (Mar 20 – Apr 10). */
   spring: (day: Date) => isFixedRange(day, 3, 20, 4, 10),
+  /** Fourth of July (Jul 4). */
+  julyFourth: (day: Date) => isFixedRange(day, 7, 4, 7, 4),
   /**
    * True from the Monday of Black Friday's week through January 10. A week
    * whose Monday is November 19 or later has the fourth Thursday,
