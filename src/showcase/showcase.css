@@ -465,7 +465,7 @@ h1 {
 .footer {
   max-width: 64rem;
   margin: 0 auto;
-  padding: 2rem clamp(1.25rem, 4vw, 2.5rem) 5.5rem;
+  padding: 2rem clamp(1.25rem, 4vw, 2.5rem) 6.5rem;
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 0.86rem;

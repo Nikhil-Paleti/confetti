@@ -1,6 +1,7 @@
+import { isDarkMode, rgba, type RGB } from "./canvas";
 import { prefersReducedMotion } from "./mount";
 
-export type RGB = readonly [number, number, number];
+export type { RGB };
 
 type ShellKind = "willow" | "chrysanthemum" | "ring" | "palm";
 
@@ -47,19 +48,6 @@ export interface FireworksOptions {
   darkColors: readonly RGB[];
   /** Average milliseconds between automatic ambient launches. */
   intervalMs?: number;
-}
-
-const rgba = (rgb: RGB, a: number) =>
-  `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
-
-function isDarkMode(): boolean {
-  const explicit = document.documentElement.dataset.theme;
-  if (explicit === "dark") return true;
-  if (explicit === "light") return false;
-  return (
-    typeof matchMedia === "function" &&
-    matchMedia("(prefers-color-scheme: dark)").matches
-  );
 }
 
 /**

@@ -108,17 +108,32 @@
   --tilt: -1.6deg;
 }
 
+/* Makar Sankranti / Pongal: warm terracotta-parchment & marigold finish */
+.confetti-signpost--sankranti {
+  --board-bg: light-dark(#fff3e6, #2d1a10);
+  --board-edge: #f97316;
+  --board-ink: light-dark(#7c2d12, #fed7aa);
+  --post-wood: light-dark(#b45309, #7c3f18);
+  --post-shadow: light-dark(#78350f, #4f260c);
+  --nail: #f97316;
+  --tilt: -1.8deg;
+}
+
 @media (max-width: 560px) {
   .confetti-signpost--snow {
-    --post-right: clamp(12px, 3vw, 24px);
-    bottom: 66px;
+    left: 0;
+    right: 0;
+    width: fit-content;
+    margin-inline: auto;
+    bottom: -2px;
   }
   .confetti-signpost-board {
-    font-size: 11px;
-    padding: 5px 10px 6px;
+    font-size: 10px;
+    padding: 5px 8px 6px;
+    gap: 5px;
   }
   .confetti-signpost-post {
-    height: 18px;
+    height: 22px;
   }
 }
 
