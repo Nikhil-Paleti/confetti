@@ -1,0 +1,190 @@
+/* Fourth of July — golden retriever in a stars-and-stripes bandana holding a
+   sizzling sparkler beside a red picnic cooler & watermelon on a summer lawn
+   verge, with warm fireflies and crisp low red/white/blue star fireworks. */
+.confetti-jf {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  overflow: hidden;
+  pointer-events: none;
+  animation: confetti-jf-show 0.55s ease-out;
+}
+
+.confetti-jf-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* Whisper-thin summer grass horizon grounding the scene and signpost */
+.confetti-jf-grass {
+  position: absolute;
+  inset: auto 0 0;
+  height: 8px;
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    light-dark(#6fa95f, #1c3322),
+    light-dark(#98cb84, #2b4d33)
+  );
+  border-top: 1px solid
+    light-dark(rgba(255, 255, 255, 0.7), rgba(134, 239, 172, 0.2));
+}
+
+/* Bottom-left Golden Retriever & summer picnic corner */
+.confetti-jf-scene {
+  position: absolute;
+  left: clamp(8px, 2vw, 30px);
+  bottom: -2px;
+  width: clamp(144px, 14.2vw, 184px);
+  z-index: 3;
+  transform-origin: bottom center;
+}
+
+.confetti-jf-scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Adaptive light/dark accents */
+.jf-shadow {
+  fill: light-dark(rgba(22, 62, 30, 0.16), rgba(0, 0, 0, 0.45));
+}
+
+.jf-tuft {
+  stroke: light-dark(#5c964d, #487b53);
+}
+
+/* Joyful living micro-animations */
+.jf-dog {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.jf-tail {
+  transform-box: fill-box;
+  transform-origin: right bottom;
+  animation: confetti-jf-wag 1.15s ease-in-out infinite alternate;
+}
+
+.jf-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: confetti-jf-blink 4.8s infinite;
+}
+
+.jf-sparkler-core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: confetti-jf-sparkle 0.45s ease-in-out infinite alternate;
+}
+
+.jf-paw {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.confetti-jf-scene.cheer .jf-dog {
+  animation: confetti-jf-hop 0.58s cubic-bezier(0.22, 0.85, 0.36, 1);
+}
+
+.confetti-jf-scene.cheer .jf-tail {
+  animation-duration: 0.22s;
+}
+
+.confetti-jf-scene.cheer .jf-paw {
+  animation: confetti-jf-wave 0.56s ease-in-out;
+}
+
+@media (max-width: 560px) {
+  .confetti-jf-grass {
+    height: 6px;
+  }
+  .confetti-jf-scene {
+    left: 4px;
+    width: 112px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-jf,
+  .confetti-jf * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .confetti-jf {
+    display: none !important;
+  }
+}
+
+@keyframes confetti-jf-show {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes confetti-jf-wag {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes confetti-jf-blink {
+  96%,
+  100% {
+    transform: scaleY(1);
+  }
+  98% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes confetti-jf-sparkle {
+  from {
+    opacity: 0.82;
+    transform: scale(0.88) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.16) rotate(12deg);
+  }
+}
+
+@keyframes confetti-jf-hop {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  36% {
+    transform: translateY(-9px) scale(1.03, 0.97);
+  }
+  70% {
+    transform: translateY(0) scale(0.98, 1.02);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes confetti-jf-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  35% {
+    transform: rotate(-12deg);
+  }
+  70% {
+    transform: rotate(7deg);
+  }
+}

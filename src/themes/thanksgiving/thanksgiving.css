@@ -1,0 +1,409 @@
+/* Thanksgiving — cozy bottom-left pumpkin patch, tied golden wheat bundle,
+   and steaming pumpkin pie on a warm harvest verge, with a plump storybook
+   turkey strutting calmly along the floor behind the signpost and a few sparse
+   blended autumn leaves drifting quietly over the page. */
+.confetti-tg {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  overflow: hidden;
+  pointer-events: none;
+  animation: confetti-tg-show 0.55s ease-out;
+}
+
+/* Sparse subtle blended autumn leaves so page text stays unobstructed */
+.confetti-tg-leaves {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+[data-theme="dark"] .confetti-tg-leaves {
+  mix-blend-mode: screen;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .confetti-tg-leaves {
+    mix-blend-mode: screen;
+  }
+}
+
+.confetti-tg-leaves i {
+  --size: calc(6px + 5px * var(--near));
+  position: absolute;
+  top: -14px;
+  left: var(--x);
+  width: var(--size);
+  height: calc(var(--size) * 0.68);
+  border-radius: 75% 15% 75% 15%;
+  background: light-dark(#e07a3d, #d97706);
+  opacity: calc(0.24 + 0.3 * var(--near));
+  animation:
+    confetti-tg-fall calc(36s - 12s * var(--near)) var(--start) linear infinite,
+    confetti-tg-sway 5s var(--start) ease-in-out infinite alternate;
+}
+
+.confetti-tg-leaves i:nth-child(even) {
+  background: light-dark(#d99b38, #ea580c);
+}
+
+.confetti-tg-leaves i:nth-child(3n) {
+  background: light-dark(#c9553d, #f59e0b);
+}
+
+/* Whisper-thin warm harvest earth horizon grounding the patch & turkey */
+.confetti-tg-ground {
+  position: absolute;
+  inset: auto 0 0;
+  height: 8px;
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    light-dark(#d29552, #382414),
+    light-dark(#efc78c, #52351e)
+  );
+  border-top: 1px solid
+    light-dark(rgba(255, 248, 232, 0.8), rgba(245, 158, 11, 0.24));
+}
+
+/* Strutting plump turkey looping cleanly behind the bottom-right signpost */
+.confetti-tg-turkey {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: clamp(74px, 7.6vw, 96px);
+  z-index: 2;
+  will-change: transform;
+  animation: confetti-tg-strut 20s linear infinite;
+}
+
+.confetti-tg-turkey-inner {
+  transform-origin: center bottom;
+}
+
+.confetti-tg-turkey-inner.proud {
+  animation: confetti-tg-hop 0.6s cubic-bezier(0.22, 0.85, 0.36, 1);
+}
+
+.confetti-tg-turkey-inner.proud .tg-tail {
+  animation: confetti-tg-puff-tail 0.6s ease-out;
+}
+
+/* Cozy bottom-left pumpkin patch, wheat bundle & steaming pumpkin pie */
+.confetti-tg-corner {
+  position: absolute;
+  left: clamp(8px, 2vw, 30px);
+  bottom: -2px;
+  width: clamp(122px, 12.2vw, 154px);
+  z-index: 3;
+  transform-origin: bottom center;
+}
+
+.confetti-tg-corner.wobble {
+  animation: confetti-tg-wobble 0.56s ease-out;
+}
+
+.confetti-tg-corner svg,
+.confetti-tg-turkey svg,
+.confetti-tg-feather svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Adaptive light/dark artwork colors */
+.tg-shadow {
+  fill: light-dark(rgba(92, 45, 12, 0.18), rgba(0, 0, 0, 0.45));
+}
+
+.tg-tuft {
+  stroke: light-dark(#9a672b, #7c5224);
+}
+
+.tg-steam {
+  stroke: light-dark(#b08968, #fef3c7);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.tg-steam.s1 {
+  animation: confetti-tg-steam 2.8s ease-out infinite;
+}
+
+.tg-steam.s2 {
+  animation: confetti-tg-steam 2.8s 0.9s ease-out infinite;
+}
+
+.tg-steam.s3 {
+  animation: confetti-tg-steam 2.8s 1.8s ease-out infinite;
+}
+
+/* Turkey living micro-animations */
+.tg-bird {
+  animation: confetti-tg-bob 0.52s ease-in-out infinite alternate;
+}
+
+.tg-leg {
+  transform-box: fill-box;
+  transform-origin: top center;
+}
+
+.tg-leg-a {
+  animation: confetti-tg-step-a 0.52s ease-in-out infinite alternate;
+}
+
+.tg-leg-b {
+  animation: confetti-tg-step-b 0.52s ease-in-out infinite alternate;
+}
+
+.tg-wing {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: confetti-tg-wing 0.52s ease-in-out infinite alternate;
+}
+
+.tg-tail {
+  transform-box: fill-box;
+  transform-origin: right bottom;
+  animation: confetti-tg-tail 1.04s ease-in-out infinite alternate;
+}
+
+.tg-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: confetti-tg-blink 4.9s infinite;
+}
+
+.tg-puff {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.tg-puff.p1 {
+  animation: confetti-tg-puff 1.6s ease-out infinite;
+}
+
+.tg-puff.p2 {
+  animation: confetti-tg-puff 1.8s 0.75s ease-out infinite;
+}
+
+/* Transient fluttering feathers popped when tapping the turkey */
+.confetti-tg-feather {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 16px;
+  height: 9px;
+  z-index: 4;
+  pointer-events: none;
+  animation: confetti-tg-feather 1.15s ease-out forwards;
+}
+
+@media (max-width: 560px) {
+  .confetti-tg-ground {
+    height: 6px;
+  }
+  .confetti-tg-corner {
+    left: 4px;
+    width: 96px;
+  }
+  .confetti-tg-turkey {
+    width: 64px;
+    animation-duration: 12.5s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-tg-leaves,
+  .tg-puff {
+    display: none;
+  }
+  .confetti-tg,
+  .confetti-tg * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .tg-steam {
+    opacity: 0.45;
+  }
+  .confetti-tg-turkey {
+    left: clamp(114px, 16vw, 194px);
+    transform: none;
+  }
+}
+
+@media print {
+  .confetti-tg {
+    display: none !important;
+  }
+}
+
+@keyframes confetti-tg-show {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes confetti-tg-fall {
+  to {
+    transform: translateY(calc(100vh + 20px)) rotate(280deg);
+  }
+}
+
+@keyframes confetti-tg-sway {
+  to {
+    translate: 26px;
+  }
+}
+
+@keyframes confetti-tg-strut {
+  from {
+    transform: translateX(-125px);
+  }
+  to {
+    transform: translateX(calc(100vw + 35px));
+  }
+}
+
+@keyframes confetti-tg-bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-2.2px);
+  }
+}
+
+@keyframes confetti-tg-step-a {
+  from {
+    transform: rotate(-18deg);
+  }
+  to {
+    transform: rotate(18deg);
+  }
+}
+
+@keyframes confetti-tg-step-b {
+  from {
+    transform: rotate(18deg);
+  }
+  to {
+    transform: rotate(-18deg);
+  }
+}
+
+@keyframes confetti-tg-wing {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes confetti-tg-tail {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes confetti-tg-blink {
+  96%,
+  100% {
+    transform: scaleY(1);
+  }
+  98% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes confetti-tg-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.85);
+  }
+  30% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px) scale(1.15);
+  }
+}
+
+@keyframes confetti-tg-puff {
+  0% {
+    opacity: 0.78;
+    transform: translate(0, 0) rotate(0deg) scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-15px, -9px) rotate(-32deg) scale(1.15);
+  }
+}
+
+@keyframes confetti-tg-hop {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  36% {
+    transform: translateY(-14px) rotate(-4deg) scale(1.04, 0.96);
+  }
+  70% {
+    transform: translateY(-1px) rotate(1.5deg);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes confetti-tg-puff-tail {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.18) rotate(-6deg);
+  }
+}
+
+@keyframes confetti-tg-wobble {
+  0% {
+    transform: rotate(0deg);
+  }
+  28% {
+    transform: rotate(2.4deg);
+  }
+  58% {
+    transform: rotate(-1.8deg);
+  }
+  82% {
+    transform: rotate(0.8deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes confetti-tg-feather {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(0deg) scale(0.6);
+  }
+  18% {
+    opacity: 0.95;
+    transform: translate(calc(-50% + var(--drift, 0px) * 0.25), -16px)
+      rotate(var(--spin, 18deg)) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--drift, 0px)), -42px)
+      rotate(calc(var(--spin, 18deg) * 2.2)) scale(0.85);
+  }
+}
