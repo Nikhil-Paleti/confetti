@@ -57,6 +57,9 @@ describe("celebration schedule and priority", () => {
     [2027, 7, 3, undefined],
     [2027, 7, 4, "july-fourth"],
     [2027, 7, 5, undefined],
+    [2027, 8, 14, undefined],
+    [2027, 8, 15, "independence-day-in"],
+    [2027, 8, 16, undefined],
     [2027, 11, 22, "snow"],
   ])("picks %s-%s-%s -> %s", (y, m, d, expected) => {
     expect(pick(y, m, d)).toBe(expected);
