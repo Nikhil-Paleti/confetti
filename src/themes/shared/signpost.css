@@ -344,18 +344,6 @@
     right: 16px;
     margin-inline: 0;
   }
-  .confetti-signpost--valentine {
-    left: 0;
-    right: 0;
-    width: fit-content;
-    margin-inline: auto;
-    bottom: -2px;
-  }
-  .confetti-signpost--valentine.is-dismissed {
-    left: auto;
-    right: 16px;
-    margin-inline: 0;
-  }
   .confetti-signpost-board {
     font-size: 10px;
     padding: 5px 8px 6px;

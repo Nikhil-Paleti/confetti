@@ -1,7 +1,7 @@
-/* Valentine's Day — two shy animals (honey bear holding a rose on the left,
-   cream lop-ear bunny beside the signpost on the right) tossing a wax-sealed
-   love letter back and forth along the bottom edge, with sparse gentle rose
-   petals blended cleanly over the page. */
+/* Valentine's Day — a woven wicker basket overflowing with roses and
+   wax-sealed love letters in the bottom-left corner, while a cute cream bunny
+   rides a vintage rose-basket bicycle along a soft blush verge behind the
+   signpost, leaving trailing miniature hearts and sparse blended petals. */
 .confetti-val {
   position: fixed;
   inset: 0;
@@ -11,6 +11,7 @@
   animation: confetti-val-show 0.55s ease-out;
 }
 
+/* Sparse subtle blended rose petals so page text stays unobstructed */
 .confetti-val-petals {
   position: absolute;
   inset: 0;
@@ -29,7 +30,7 @@
 }
 
 .confetti-val-petals i {
-  --size: calc(6px + 5px * var(--near));
+  --size: calc(6px + 4.5px * var(--near));
   position: absolute;
   top: -14px;
   left: var(--x);
@@ -37,7 +38,7 @@
   height: calc(var(--size) * 0.72);
   border-radius: 75% 15% 75% 15%;
   background: light-dark(#fda4af, #be123c);
-  opacity: calc(0.28 + 0.34 * var(--near));
+  opacity: calc(0.24 + 0.32 * var(--near));
   animation:
     confetti-val-fall calc(36s - 12s * var(--near)) var(--start) linear infinite,
     confetti-val-sway 4.8s var(--start) ease-in-out infinite alternate;
@@ -47,38 +48,64 @@
   background: light-dark(#fecdd3, #f43f5e);
 }
 
-/* Whisper-thin warm blush floor horizon */
+/* Whisper-thin warm blush-rose floor verge */
 .confetti-val-ground {
   position: absolute;
   inset: auto 0 0;
-  height: 6px;
+  height: 8px;
   z-index: 1;
   background: linear-gradient(
     to top,
-    light-dark(rgba(251, 113, 133, 0.2), rgba(159, 18, 57, 0.28)),
-    transparent
+    light-dark(#f9c8d2, #381824),
+    light-dark(#fde6eb, #522335)
   );
+  border-top: 1px solid
+    light-dark(rgba(255, 255, 255, 0.8), rgba(251, 113, 133, 0.24));
 }
 
-.confetti-val-char {
+/* Cycling bunny looping calmly left-to-right behind the bottom-right signpost */
+.confetti-val-parade {
   position: absolute;
-  bottom: -2px;
-  z-index: 3;
+  left: 0;
+  bottom: 0;
+  width: clamp(92px, 9.2vw, 116px);
+  z-index: 2;
+  will-change: transform;
+  animation: confetti-val-ride 19s linear infinite;
+}
+
+.confetti-val-parade-inner {
   transform-origin: center bottom;
 }
 
-.confetti-val-bear {
-  left: clamp(14px, 3vw, 48px);
-  width: clamp(56px, 6vw, 72px);
+.confetti-val-parade-inner.cheer {
+  animation: confetti-val-hop 0.58s cubic-bezier(0.22, 0.85, 0.36, 1);
 }
 
-.confetti-val-bunny {
-  right: calc(clamp(18px, 3.2vw, 48px) + 224px);
-  width: clamp(56px, 6vw, 74px);
+.confetti-val-parade-inner.cheer .val-cheek {
+  opacity: 0.96;
 }
 
-.confetti-val-char svg,
-.confetti-val-letter svg,
+.confetti-val-parade-inner.cheer .val-ears {
+  animation: confetti-val-ears 0.56s ease-in-out;
+}
+
+/* Bottom-left woven rose & love-letter basket */
+.confetti-val-basket {
+  position: absolute;
+  left: clamp(8px, 2vw, 30px);
+  bottom: -2px;
+  width: clamp(84px, 8.6vw, 108px);
+  z-index: 3;
+  transform-origin: bottom center;
+}
+
+.confetti-val-basket.rustle {
+  animation: confetti-val-rustle 0.56s ease-out;
+}
+
+.confetti-val-parade svg,
+.confetti-val-basket svg,
 .confetti-val-heart svg {
   display: block;
   width: 100%;
@@ -88,78 +115,67 @@
 
 /* Adaptive light/dark fills & outlines */
 .val-shadow {
-  fill: light-dark(rgba(136, 19, 55, 0.12), rgba(0, 0, 0, 0.38));
+  fill: light-dark(rgba(136, 19, 55, 0.14), rgba(0, 0, 0, 0.42));
 }
 
 .val-bunny-fur {
-  fill: light-dark(#f8e7ec, #fdf2f4);
-  stroke: light-dark(#e4bec8, rgba(255, 255, 255, 0.22));
+  fill: light-dark(#faf0f2, #fdf2f4);
+  stroke: light-dark(#e3bfc9, rgba(255, 255, 255, 0.24));
   stroke-width: 1.1;
 }
 
-/* Shy living micro-animations */
+/* Cycling & bunny micro-animations */
+.val-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: confetti-val-spin 1.4s linear infinite;
+}
+
+.val-pedal {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: confetti-val-spin 1.15s linear infinite;
+}
+
+.val-bike {
+  animation: confetti-val-bob 0.65s ease-in-out infinite alternate;
+}
+
+.val-ears {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: confetti-val-ear-bob 0.65s ease-in-out infinite alternate;
+}
+
 .val-eye {
   transform-box: fill-box;
   transform-origin: center;
   animation: confetti-val-blink 5s infinite;
 }
 
-.confetti-val-bunny .val-eye {
-  animation-delay: 1.6s;
-}
-
 .val-cheek {
-  opacity: 0.42;
+  opacity: 0.48;
   transition: opacity 0.25s ease;
 }
 
-.confetti-val-char.blush .val-cheek {
-  opacity: 0.96;
-}
-
-.confetti-val-char.blush {
-  animation: confetti-val-hop 0.58s cubic-bezier(0.22, 0.85, 0.36, 1);
-}
-
-.val-ears {
+.val-puff {
   transform-box: fill-box;
-  transform-origin: center bottom;
+  transform-origin: center;
 }
 
-.confetti-val-bunny.blush .val-ears {
-  animation: confetti-val-ears 0.58s ease-in-out;
+.val-puff.p1 {
+  animation: confetti-val-puff 1.5s ease-out infinite;
 }
 
-.confetti-val-bear.toss {
-  animation: confetti-val-toss-r 0.42s ease-out;
+.val-puff.p2 {
+  animation: confetti-val-puff 1.7s 0.55s ease-out infinite;
 }
 
-.confetti-val-bunny.toss {
-  animation: confetti-val-toss-l 0.42s ease-out;
+.val-puff.p3 {
+  animation: confetti-val-puff 1.4s 1.05s ease-out infinite;
 }
 
-.val-rose {
-  transform-box: fill-box;
-  transform-origin: left bottom;
-}
-
-.confetti-val-bear.blush .val-rose {
-  animation: confetti-val-rose-wag 0.58s ease-in-out;
-}
-
-/* Wax-sealed envelope flying along bottom arc (behind signpost on mobile) */
-.confetti-val-letter {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 34px;
-  z-index: 2;
-  opacity: 0;
-  will-change: transform, opacity;
-  filter: drop-shadow(0 3px 6px rgba(136, 19, 55, 0.16));
-}
-
-/* Transient floating heart pops on catch, trail, or tap */
+/* Transient floating heart pops on hover or tap */
 .confetti-val-heart {
   position: absolute;
   left: 0;
@@ -173,24 +189,22 @@
 }
 
 @media (max-width: 560px) {
-  .confetti-val-bear {
-    left: 6px;
-    width: 48px;
-  }
-  .confetti-val-bunny {
-    right: 6px;
-    width: 48px;
-  }
-  .confetti-val-letter {
-    width: 26px;
-  }
   .confetti-val-ground {
-    height: 5px;
+    height: 6px;
+  }
+  .confetti-val-basket {
+    left: 4px;
+    width: 68px;
+  }
+  .confetti-val-parade {
+    width: 76px;
+    animation-duration: 12s;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .confetti-val-petals {
+  .confetti-val-petals,
+  .val-puff {
     display: none;
   }
   .confetti-val,
@@ -198,12 +212,9 @@
     animation: none !important;
     transition: none !important;
   }
-  .confetti-val-letter {
-    opacity: 1;
-    left: clamp(82px, 11vw, 132px);
-    top: auto;
-    bottom: 8px;
-    transform: rotate(-6deg);
+  .confetti-val-parade {
+    left: clamp(94px, 14vw, 166px);
+    transform: none;
   }
 }
 
@@ -231,6 +242,39 @@
   }
 }
 
+@keyframes confetti-val-ride {
+  from {
+    transform: translateX(-140px);
+  }
+  to {
+    transform: translateX(calc(100vw + 35px));
+  }
+}
+
+@keyframes confetti-val-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes confetti-val-bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-1.8px);
+  }
+}
+
+@keyframes confetti-val-ear-bob {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+
 @keyframes confetti-val-blink {
   96%,
   100% {
@@ -241,18 +285,29 @@
   }
 }
 
-@keyframes confetti-val-hop {
+@keyframes confetti-val-puff {
   0% {
-    transform: translateY(0) scale(1);
-  }
-  36% {
-    transform: translateY(-11px) scale(1.03, 0.97);
-  }
-  70% {
-    transform: translateY(0) scale(0.98, 1.02);
+    opacity: 0.82;
+    transform: translate(0, 0) scale(0.65);
   }
   100% {
-    transform: translateY(0) scale(1);
+    opacity: 0;
+    transform: translate(-18px, -14px) scale(1.15);
+  }
+}
+
+@keyframes confetti-val-hop {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  38% {
+    transform: translateY(-15px) rotate(-5deg);
+  }
+  70% {
+    transform: translateY(-2px) rotate(1.5deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0deg);
   }
 }
 
@@ -262,43 +317,28 @@
     transform: rotate(0deg);
   }
   30% {
-    transform: rotate(-8deg);
+    transform: rotate(-10deg);
   }
   65% {
-    transform: rotate(7deg);
-  }
-}
-
-@keyframes confetti-val-rose-wag {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  40% {
-    transform: rotate(-14deg);
-  }
-  75% {
     transform: rotate(8deg);
   }
 }
 
-@keyframes confetti-val-toss-r {
-  0%,
-  100% {
+@keyframes confetti-val-rustle {
+  0% {
     transform: rotate(0deg);
   }
-  45% {
-    transform: rotate(8deg) translateY(-2px);
+  26% {
+    transform: rotate(2.8deg);
   }
-}
-
-@keyframes confetti-val-toss-l {
-  0%,
+  56% {
+    transform: rotate(-2.2deg);
+  }
+  80% {
+    transform: rotate(1deg);
+  }
   100% {
     transform: rotate(0deg);
-  }
-  45% {
-    transform: rotate(-8deg) translateY(-2px);
   }
 }
 
