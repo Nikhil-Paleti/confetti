@@ -88,6 +88,16 @@ export const themes: ThemeEntry[] = [
     load: () => import("./lunar-new-year").then((m) => m.lunarNewYear),
   },
   {
+    id: "spring",
+    name: "Spring & Cherry Blossoms",
+    greeting: "Happy Spring!",
+    when: "Mar 20 – Apr 10",
+    accent: "#f472b6",
+    calendarOrder: 6,
+    runsOn: schedule.spring,
+    load: () => import("./spring").then((m) => m.spring),
+  },
+  {
     id: "snow",
     name: "Snow season",
     greeting: "Happy holidays!",
