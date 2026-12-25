@@ -67,28 +67,18 @@ it("stays as it is for visitors who ask for less motion", () => {
   expect(pile().style.clipPath).toBe(before);
 });
 
-it("has four characters, who duck behind what scrolls to them", () => {
+it("has four characters that stay visible and settle onto brushed snow", () => {
   snow.start();
-  const down = () => {
-    document.dispatchEvent(new Event("scroll"));
-    vi.advanceTimersByTime(100);
-    return layer().querySelectorAll(".down").length;
-  };
-  const text = document.createElement("p");
-  text.textContent = "Some words";
-  const wordsAt = (x: number) => {
-    const line = new DOMRect(x, 0, 80, 20);
-    Range.prototype.getClientRects = () => [line] as unknown as DOMRectList;
-  };
-  expect(layer().querySelectorAll("b")).toHaveLength(4);
-  expect(down()).toBe(0);
-  document.elementFromPoint = () => text;
-  wordsAt(60);
-  expect(down()).toBe(4);
-  wordsAt(160);
-  expect(down()).toBe(0);
-  document.elementFromPoint = () => document.createElement("img");
-  expect(down()).toBe(4);
+  const characters = [...layer().querySelectorAll("b")];
+  expect(characters).toHaveLength(4);
+  const initialDepth = Number(characters[0]!.style.getPropertyValue("--depth"));
+  expect(initialDepth).toBeGreaterThan(0);
+
+  move("mouse", 0, 19);
+  move("mouse", 100, 19);
+  vi.advanceTimersByTime(100);
+  expect(Number(characters[0]!.style.getPropertyValue("--depth"))).toBe(0);
+  expect(layer().querySelectorAll(".down")).toHaveLength(0);
 });
 
 // Each year from the Monday of Thanksgiving's week through January 10.

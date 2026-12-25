@@ -64,11 +64,6 @@
 .confetti-snow svg {
   display: block;
   overflow: visible;
-  transition: translate 0.5s 0.4s cubic-bezier(0.05, 0.7, 0.1, 1);
-}
-.confetti-snow .down svg {
-  translate: 0 calc(100% + var(--pile));
-  transition: translate 0.25s cubic-bezier(0.3, 0, 0.8, 0.15);
 }
 .confetti-snow .eyes {
   transform-box: stroke-box;

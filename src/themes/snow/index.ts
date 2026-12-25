@@ -1,8 +1,7 @@
-// Light snow over the page, piling up around a few characters along the bottom
+// Light snow over the page, piling up around four characters along the bottom
 // of the window.
 import type { Theme } from "..";
 import { schedule } from "../schedule";
-import { covered } from "../shared/duck";
 import { createLayer } from "../shared/mount";
 import { characters } from "./characters";
 import css from "./snow.css?raw";
@@ -16,8 +15,8 @@ const FULL = Array.from(
 /**
  * Piles the snow up along the bottom of the window. Each flake that lands
  * lifts it a little around a random spot, less the deeper it is there.
- * The characters stand on it, and duck into it while the page covers them.
- * A mouse that moves through it brushes it aside, and the flakes refill it.
+ * The four characters stand on the pile and settle into it as snow builds or
+ * gets brushed aside by the mouse.
  */
 function pile(layer: HTMLElement): () => void {
   const flakes = layer.childElementCount;
@@ -51,11 +50,10 @@ function pile(layer: HTMLElement): () => void {
       // The lowest snow under its feet, so none hangs over a cleared spot.
       const under = depths.slice(spot(0.25), spot(0.75) + 1);
       who.style.setProperty("--depth", `${Math.min(...under)}`);
-      who.classList.toggle("down", covered(who.getBoundingClientRect()));
     }
   };
   settle();
-  // Ten times a second at most, so scrolling stays light.
+
   let wait: ReturnType<typeof setTimeout> | undefined;
   const settleSoon = () => {
     wait ??= setTimeout(() => {
@@ -63,7 +61,6 @@ function pile(layer: HTMLElement): () => void {
       settle();
     }, 100);
   };
-  addEventListener("scroll", settleSoon, { passive: true, capture: true });
   addEventListener("resize", settleSoon);
   const onFlake = (event: AnimationEvent) => {
     if (event.animationName !== "confetti-snow-fall") return;
@@ -104,7 +101,6 @@ function pile(layer: HTMLElement): () => void {
 
   return () => {
     if (wait !== undefined) clearTimeout(wait);
-    removeEventListener("scroll", settleSoon, { capture: true });
     removeEventListener("resize", settleSoon);
     layer.removeEventListener("animationiteration", onFlake);
     if (brush) {

@@ -129,22 +129,22 @@ export function startFireworks({
     });
 
     if (r.kind === "willow") {
-      // Silky weeping willow: long arching trails drooping gracefully under gravity
-      const count = 48;
+      // Silky weeping willow: compact arching trails hugging the bottom edge
+      const count = 42;
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
-        const speed = 1.8 + Math.random() * 3.2;
+        const speed = 1.1 + Math.random() * 1.85;
         sparks.push({
           x: r.x,
           y: r.y,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.4,
-          drag: 0.972,
-          gravity: 0.048,
+          vy: Math.sin(angle) * speed - 0.25,
+          drag: 0.966,
+          gravity: 0.044,
           life: 0,
-          maxLife: 76 + Math.random() * 32,
+          maxLife: 62 + Math.random() * 24,
           colorIdx: i % 5 === 0 ? altIdx : r.colorIdx,
-          size: 2.0 + Math.random() * 1.1,
+          size: 1.8 + Math.random() * 0.9,
           strobe: Math.random() < 0.34,
           crackle: false,
           trail: [],
@@ -152,40 +152,40 @@ export function startFireworks({
       }
     } else if (r.kind === "ring") {
       // Crisp symmetric double ring
-      const outer = 32;
+      const outer = 28;
       for (let i = 0; i < outer; i++) {
         const angle = (Math.PI * 2 * i) / outer;
-        const speed = 3.4 + (Math.random() - 0.5) * 0.22;
-        sparks.push({
-          x: r.x,
-          y: r.y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          drag: 0.966,
-          gravity: 0.03,
-          life: 0,
-          maxLife: 60 + Math.random() * 14,
-          colorIdx: r.colorIdx,
-          size: 2.2,
-          strobe: true,
-          crackle: false,
-          trail: [],
-        });
-      }
-      for (let i = 0; i < 16; i++) {
-        const angle = (Math.PI * 2 * i) / 16;
-        const speed = 1.55 + Math.random() * 0.3;
+        const speed = 2.05 + (Math.random() - 0.5) * 0.16;
         sparks.push({
           x: r.x,
           y: r.y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           drag: 0.96,
-          gravity: 0.026,
+          gravity: 0.028,
           life: 0,
           maxLife: 50 + Math.random() * 12,
+          colorIdx: r.colorIdx,
+          size: 2.0,
+          strobe: true,
+          crackle: false,
+          trail: [],
+        });
+      }
+      for (let i = 0; i < 14; i++) {
+        const angle = (Math.PI * 2 * i) / 14;
+        const speed = 1.0 + Math.random() * 0.2;
+        sparks.push({
+          x: r.x,
+          y: r.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          drag: 0.955,
+          gravity: 0.024,
+          life: 0,
+          maxLife: 42 + Math.random() * 10,
           colorIdx: altIdx,
-          size: 1.8,
+          size: 1.6,
           strobe: false,
           crackle: false,
           trail: [],
@@ -193,21 +193,21 @@ export function startFireworks({
       }
     } else if (r.kind === "palm") {
       // Bold arching palm fronds that pop into delicate secondary crackles
-      const fronds = 14;
+      const fronds = 13;
       for (let i = 0; i < fronds; i++) {
         const angle = (Math.PI * 2 * i) / fronds + (Math.random() - 0.5) * 0.12;
-        const speed = 2.8 + Math.random() * 1.1;
+        const speed = 1.7 + Math.random() * 0.7;
         sparks.push({
           x: r.x,
           y: r.y,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.55,
-          drag: 0.966,
-          gravity: 0.05,
+          vy: Math.sin(angle) * speed - 0.35,
+          drag: 0.96,
+          gravity: 0.044,
           life: 0,
-          maxLife: 46 + Math.random() * 12,
+          maxLife: 38 + Math.random() * 10,
           colorIdx: r.colorIdx,
-          size: 2.6,
+          size: 2.2,
           strobe: false,
           crackle: true,
           trail: [],
@@ -215,25 +215,25 @@ export function startFireworks({
       }
     } else {
       // 3D-projected spherical chrysanthemum burst
-      const count = 56;
+      const count = 48;
       for (let i = 0; i < count; i++) {
         const theta = Math.random() * Math.PI * 2;
         const phi = Math.acos(2 * Math.random() - 1);
-        const speed = 2.5 + Math.random() * 1.9;
+        const speed = 1.5 + Math.random() * 1.2;
         const vx = Math.sin(phi) * Math.cos(theta) * speed;
         const vy = Math.sin(phi) * Math.sin(theta) * speed;
-        const depthScale = 0.72 + 0.55 * (Math.cos(phi) * 0.5 + 0.5);
+        const depthScale = 0.72 + 0.5 * (Math.cos(phi) * 0.5 + 0.5);
         sparks.push({
           x: r.x,
           y: r.y,
           vx,
           vy,
-          drag: 0.968,
-          gravity: 0.036,
+          drag: 0.962,
+          gravity: 0.032,
           life: 0,
-          maxLife: 58 + Math.random() * 26,
+          maxLife: 50 + Math.random() * 20,
           colorIdx: i % 4 === 0 ? altIdx : r.colorIdx,
-          size: (1.6 + Math.random() * 1.1) * depthScale,
+          size: (1.45 + Math.random() * 0.9) * depthScale,
           strobe: Math.random() < 0.24,
           crackle: false,
           trail: [],
@@ -244,11 +244,14 @@ export function startFireworks({
 
   const launch = (targetX?: number, targetY?: number) => {
     if (rockets.length > 5) return;
-    const x = targetX ?? width * (0.14 + Math.random() * 0.72);
-    const ty = targetY ?? height * (0.11 + Math.random() * 0.24);
-    const startX = x + (Math.random() - 0.5) * 85;
-    const steps = 30;
-    const g = 0.088;
+    // Keep ambient fireworks along the very bottom band of the viewport so
+    // the rest of the page stays completely unobstructed.
+    const x = targetX ?? width * (0.08 + Math.random() * 0.84);
+    const ty = targetY ?? height * (0.8 + Math.random() * 0.1);
+    const startX = x + (Math.random() - 0.5) * 32;
+    const rise = Math.max(32, height - 4 - ty);
+    const steps = Math.max(12, Math.min(22, Math.round(rise / 7)));
+    const g = 0.085;
     rockets.push({
       x: startX,
       y: height - 4,
@@ -265,7 +268,10 @@ export function startFireworks({
     if (still || e.button !== 0) return;
     const target = e.target as Element | null;
     if (target?.closest("button, a, input, select, textarea, label")) return;
-    launch(e.clientX, Math.min(e.clientY, height * 0.72));
+    launch(
+      e.clientX,
+      Math.max(height * 0.72, Math.min(e.clientY, height * 0.92)),
+    );
   };
 
   addEventListener("resize", resize);
@@ -275,27 +281,27 @@ export function startFireworks({
     if (!ctx) return;
     ctx.clearRect(0, 0, width, height);
     const spots = [
-      [width * 0.18, height * 0.18, 0],
-      [width * 0.82, height * 0.16, 1],
-      [width * 0.52, height * 0.13, 2],
+      [width * 0.14, height * 0.86, 0],
+      [width * 0.86, height * 0.84, 1],
+      [width * 0.5, height * 0.88, 2],
     ] as const;
     for (const [sx, sy, ci] of spots) {
       const rgb = pickColor(ci);
-      const g = ctx.createRadialGradient(sx, sy, 2, sx, sy, 44);
+      const g = ctx.createRadialGradient(sx, sy, 2, sx, sy, 36);
       g.addColorStop(0, rgba(rgb, 0.24));
       g.addColorStop(1, rgba(rgb, 0));
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(sx, sy, 44, 0, Math.PI * 2);
+      ctx.arc(sx, sy, 36, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = rgba(rgb, 0.7);
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 1.7;
       ctx.lineCap = "round";
       for (let k = 0; k < 16; k++) {
         const a = (Math.PI * 2 * k) / 16;
         ctx.beginPath();
-        ctx.moveTo(sx + Math.cos(a) * 8, sy + Math.sin(a) * 8);
-        ctx.lineTo(sx + Math.cos(a) * 34, sy + Math.sin(a) * 34);
+        ctx.moveTo(sx + Math.cos(a) * 6, sy + Math.sin(a) * 6);
+        ctx.lineTo(sx + Math.cos(a) * 26, sy + Math.sin(a) * 26);
         ctx.stroke();
       }
     }
@@ -319,9 +325,9 @@ export function startFireworks({
     };
   }
 
-  // Graceful opening salvo so the celebration greets visitors immediately.
-  const t1 = setTimeout(() => launch(width * 0.78, height * 0.18), 140);
-  const t2 = setTimeout(() => launch(width * 0.22, height * 0.22), 680);
+  // Graceful opening salvo along the bottom edge.
+  const t1 = setTimeout(() => launch(width * 0.84, height * 0.83), 140);
+  const t2 = setTimeout(() => launch(width * 0.16, height * 0.86), 680);
 
   let raf = 0;
   let lastLaunch = performance.now();
