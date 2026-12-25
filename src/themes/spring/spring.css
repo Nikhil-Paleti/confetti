@@ -1,0 +1,312 @@
+/* Spring & Cherry Blossoms — grounded bottom-left sakura tree with a cozy
+   Shiba Inu underneath, blended petals shedding straight from the canopy,
+   and a sage meadow verge topped with a brush-aside pink petal drift. */
+.confetti-spring {
+  --bank: clamp(19px, 2.5vw, 30px);
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  overflow: hidden;
+  pointer-events: none;
+  animation: confetti-spring-show 0.55s ease-out;
+}
+
+/* Whisper-thin sage-green grassy strip grounding the whole floor edge */
+.confetti-spring-meadow {
+  position: absolute;
+  inset: auto 0 0;
+  height: 8px;
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    light-dark(#97cc9d, #1c3124),
+    light-dark(#bfe4c2, #2b4a36)
+  );
+  border-top: 1px solid
+    light-dark(rgba(255, 255, 255, 0.72), rgba(134, 239, 172, 0.18));
+}
+
+/* Snow-style 64-sample pink blossom drift sitting directly on the meadow */
+.confetti-spring-drift {
+  position: absolute;
+  inset: auto 0 3px;
+  height: var(--bank);
+  z-index: 2;
+  mix-blend-mode: multiply;
+  background: linear-gradient(
+      light-dark(#f28bbd, #be4782),
+      light-dark(#fbd5e7, #6d2850)
+    )
+    bottom / 100% calc(var(--deepest, 0.5) * 100%) no-repeat;
+  transition: clip-path var(--pace, 0.9s) ease-out;
+}
+
+/* Canopy-shed falling petals blended so page text always stays crisp */
+.confetti-spring-petals {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+[data-theme="dark"] .confetti-spring-drift,
+[data-theme="dark"] .confetti-spring-petals {
+  mix-blend-mode: screen;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .confetti-spring-drift,
+  :root:not([data-theme="light"]) .confetti-spring-petals {
+    mix-blend-mode: screen;
+  }
+}
+
+.confetti-spring-petal {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 12px;
+  height: 10.5px;
+  color: var(--petal-color, light-dark(#f472b6, #f9a8d4));
+  will-change: transform, opacity;
+  opacity: 0;
+}
+
+.confetti-spring-petal svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Bottom-left corner sakura tree + Shiba Inu vignette */
+.confetti-spring-scene {
+  position: absolute;
+  left: clamp(8px, 2vw, 32px);
+  bottom: -2px;
+  width: clamp(122px, 12.5vw, 156px);
+  z-index: 3;
+  transform-origin: bottom center;
+}
+
+.confetti-spring-scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Adaptive light/dark fills for the storybook tree & hillock */
+.spring-mound {
+  fill: light-dark(#97cc9d, #243b2c);
+}
+
+.spring-mound-hi {
+  fill: light-dark(#b7dfb9, #31523c);
+}
+
+.spring-grass-tuft {
+  stroke: light-dark(#6aab73, #4a7a58);
+}
+
+.spring-trunk {
+  fill: light-dark(#7d5342, #9b6e5c);
+}
+
+.spring-trunk-shade {
+  fill: light-dark(#603d30, #734c3c);
+}
+
+.spring-bark-mark {
+  stroke: light-dark(#b48a78, #c79e8d);
+  opacity: 0.72;
+}
+
+.spring-bloom-deep {
+  fill: light-dark(#f472b6, #be185d);
+}
+
+.spring-bloom-mid {
+  fill: light-dark(#f9a8d4, #ec4899);
+}
+
+.spring-bloom-light {
+  fill: light-dark(#fde2ee, #f9a8d4);
+}
+
+.spring-flower {
+  fill: light-dark(#fff5f9, #ffe4f1);
+}
+
+.spring-leaf {
+  fill: light-dark(#6ee7b7, #34d399);
+}
+
+.spring-shadow {
+  fill: light-dark(rgba(30, 64, 38, 0.16), rgba(0, 0, 0, 0.4));
+}
+
+/* Gentle living micro-animations */
+.spring-canopy {
+  transform-box: fill-box;
+  transform-origin: 42% 85%;
+  animation: confetti-spring-sway 4.8s ease-in-out infinite alternate;
+}
+
+.spring-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: confetti-spring-blink 5.2s infinite;
+}
+
+.spring-tail {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: confetti-spring-wag 3.2s ease-in-out infinite alternate;
+}
+
+.spring-shiba {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.spring-shiba-ears {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.spring-cheek {
+  opacity: 0.42;
+  transition: opacity 0.25s ease;
+}
+
+.confetti-spring-scene.rustle {
+  animation: confetti-spring-rustle 0.6s ease-out;
+}
+
+.confetti-spring-scene.perk .spring-cheek {
+  opacity: 0.95;
+}
+
+.confetti-spring-scene.perk .spring-shiba {
+  animation: confetti-spring-perk 0.58s cubic-bezier(0.22, 0.85, 0.36, 1);
+}
+
+.confetti-spring-scene.perk .spring-shiba-ears {
+  animation: confetti-spring-ears 0.55s ease-in-out;
+}
+
+@media (max-width: 560px) {
+  .confetti-spring {
+    --bank: 16px;
+  }
+  .confetti-spring-meadow {
+    height: 6px;
+  }
+  .confetti-spring-scene {
+    left: 4px;
+    width: 96px;
+  }
+  .confetti-spring-petal {
+    width: 10px;
+    height: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-spring-petals {
+    display: none;
+  }
+  .confetti-spring,
+  .confetti-spring * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .confetti-spring {
+    display: none !important;
+  }
+}
+
+@keyframes confetti-spring-show {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes confetti-spring-sway {
+  from {
+    transform: rotate(-1.2deg);
+  }
+  to {
+    transform: rotate(1.4deg);
+  }
+}
+
+@keyframes confetti-spring-blink {
+  96%,
+  100% {
+    transform: scaleY(1);
+  }
+  98% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes confetti-spring-wag {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes confetti-spring-rustle {
+  0% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(2.6deg);
+  }
+  55% {
+    transform: rotate(-2deg);
+  }
+  80% {
+    transform: rotate(0.9deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes confetti-spring-perk {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  36% {
+    transform: translateY(-7px) scale(1.03, 0.97);
+  }
+  70% {
+    transform: translateY(0) scale(0.98, 1.02);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes confetti-spring-ears {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-7deg);
+  }
+  65% {
+    transform: rotate(6deg);
+  }
+}

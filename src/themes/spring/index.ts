@@ -1,34 +1,36 @@
 import type { Theme } from "..";
 import { schedule } from "../schedule";
-import baseCss from "../shared/base.css?raw";
-import { createCanvas, isDarkMode, rgba, type RGB } from "../shared/canvas";
-import { prefersReducedMotion } from "../shared/mount";
+import { createLayer, prefersReducedMotion } from "../shared/mount";
+import { petalSvg, treeAndShibaSvg } from "./artwork";
+import css from "./spring.css?raw";
 
-interface PetalTone {
-  tip: RGB;
-  base: RGB;
-}
+const SAMPLES = 64;
+const POOL_SIZE = 24;
+const MAX_TRANSIENT = 12;
 
-const LIGHT_TONES: readonly PetalTone[] = [
-  { tip: [255, 240, 245], base: [244, 114, 182] },
-  { tip: [252, 231, 243], base: [236, 72, 153] },
-  { tip: [255, 247, 250], base: [249, 168, 212] },
-  { tip: [253, 226, 234], base: [225, 102, 148] },
-];
+/** Target petal bank depth (0–1): highest beneath the tree, soft ripples right. */
+const FULL = Array.from({ length: SAMPLES }, (_, i) => {
+  const t = i / (SAMPLES - 1);
+  const underTree = 0.56 * Math.exp(-((t - 0.08) ** 2) / 0.032);
+  const ripple =
+    0.34 + 0.1 * Math.sin(i / 6 + 0.8) + 0.08 * Math.sin(i / 13 + 2.4);
+  return Math.min(1, underTree + ripple);
+});
 
-const DARK_TONES: readonly PetalTone[] = [
-  { tip: [255, 245, 249], base: [244, 114, 182] },
-  { tip: [252, 231, 243], base: [249, 168, 212] },
-  { tip: [255, 250, 252], base: [251, 182, 206] },
-  { tip: [253, 230, 238], base: [236, 112, 162] },
+const PETAL_COLORS: readonly string[] = [
+  "light-dark(#f472b6, #f9a8d4)",
+  "light-dark(#f9a8d4, #ec4899)",
+  "light-dark(#fb7185, #fda4af)",
+  "light-dark(#f7b2d1, #f472b6)",
 ];
 
 interface Petal {
+  el: HTMLElement;
+  transient: boolean;
   x: number;
   y: number;
   vx: number;
   vy: number;
-  size: number;
   rot: number;
   vRot: number;
   tilt: number;
@@ -36,262 +38,402 @@ interface Petal {
   roll: number;
   vRoll: number;
   swayPhase: number;
-  toneIdx: number;
+  scale: number;
+  age: number;
   landed: boolean;
-  restY: number;
-  alpha: number;
-  fading?: boolean;
+  fadeAge: number;
+  maxOpacity: number;
 }
 
 /**
- * Spring & Cherry Blossoms — individual 3D-tumbling notched sakura petals
- * drifting on diagonal breezes (richer in the outer margins, sparse over page
- * text) and coming to rest individually along the bottom floor edge. Sweeping
- * the cursor stirs up a swirling wind vortex that lifts settled petals back
- * into flight.
+ * Spring & Cherry Blossoms — a grounded bottom-left sakura tree sheltering a
+ * cozy Shiba Inu, blended notched petals shedding straight from the canopy on
+ * a gentle rightward breeze, and a sage meadow verge topped with a Snow-style
+ * brush-aside pink blossom drift.
  */
 function start(): () => void {
-  const handle = createCanvas();
-  const { canvas, ctx } = handle;
-  document.body.append(canvas);
+  const layer = createLayer("confetti-spring");
+
+  const meadow = document.createElement("div");
+  meadow.className = "confetti-spring-meadow";
+
+  const drift = document.createElement("div");
+  drift.className = "confetti-spring-drift";
+
+  const petalsLayer = document.createElement("div");
+  petalsLayer.className = "confetti-spring-petals";
+
+  const scene = document.createElement("div");
+  scene.className = "confetti-spring-scene";
+  scene.innerHTML = treeAndShibaSvg;
+
+  layer.append(meadow, drift, petalsLayer, scene);
+  document.body.append(layer);
 
   const still = prefersReducedMotion();
-  let { width, height } = handle.getSize();
+  let depths = FULL.map((f) => (still ? f : f * 0.48));
+  let sceneRect = new DOMRect();
+  let driftRect = new DOMRect();
+  let viewW = innerWidth;
+  let viewH = innerHeight;
 
-  const petals: Petal[] = [];
-  const maxAirborne = 28;
-  const maxLanded = 90;
-
-  // Prefer outer left/right margins so the center reading column stays calm
-  const pickSpawnX = (): number => {
-    const r = Math.random();
-    if (r < 0.42) return Math.random() * width * 0.16;
-    if (r < 0.84) return width * (0.84 + Math.random() * 0.16);
-    return width * (0.16 + Math.random() * 0.68);
+  const drawDrift = () => {
+    const top = depths.map(
+      (d, i) => `${(i / (SAMPLES - 1)) * 100}% ${(1 - d) * 100}%`,
+    );
+    drift.style.clipPath = `polygon(0 100%, ${top}, 100% 100%)`;
+    drift.style.setProperty("--deepest", `${Math.max(...depths)}`);
   };
 
-  const makePetal = (landed: boolean, startY?: number): Petal => {
-    const restY = height - (6 + Math.random() * 19);
-    return {
-      x: landed ? Math.random() * width : pickSpawnX(),
-      y: landed ? restY : (startY ?? -14 - Math.random() * 40),
-      vx: landed ? 0 : 0.35 + Math.random() * 0.7,
-      vy: landed ? 0 : 0.55 + Math.random() * 0.65,
-      size: 6.5 + Math.random() * 5.2,
-      rot: Math.random() * Math.PI * 2,
-      vRot: (Math.random() - 0.5) * 0.032,
-      tilt: Math.random() * Math.PI * 2,
-      vTilt: 0.02 + Math.random() * 0.025,
-      roll: Math.random() * Math.PI * 2,
-      vRoll: 0.014 + Math.random() * 0.02,
-      swayPhase: Math.random() * Math.PI * 2,
-      toneIdx: Math.floor(Math.random() * LIGHT_TONES.length),
-      landed,
-      restY,
-      alpha: 1,
-    };
+  const measure = () => {
+    viewW = innerWidth;
+    viewH = innerHeight;
+    sceneRect = scene.getBoundingClientRect();
+    driftRect = drift.getBoundingClientRect();
   };
 
-  // Seed a subtle resting scatter along the floor + gentle airborne blossoms
-  for (let i = 0; i < 24; i++) petals.push(makePetal(true));
-  for (let i = 0; i < 22; i++) {
-    petals.push(makePetal(false, Math.random() * height * 0.85));
-  }
+  drawDrift();
+  measure();
 
-  const drawPetal = (c: CanvasRenderingContext2D, p: Petal, dark: boolean) => {
-    const tone = (dark ? DARK_TONES : LIGHT_TONES)[p.toneIdx]!;
-    const s = p.size;
-    const sx = Math.max(0.28, Math.abs(Math.cos(p.roll)));
-    const sy = p.landed
-      ? 0.42 + 0.16 * Math.abs(Math.cos(p.tilt))
-      : Math.max(0.24, Math.abs(Math.cos(p.tilt)));
-
-    c.save();
-    c.translate(p.x, p.y);
-    c.rotate(p.rot);
-    c.scale(sx, sy);
-
-    const g = c.createLinearGradient(0, s * 0.85, 0, -s);
-    g.addColorStop(0, rgba(tone.base, p.alpha * (dark ? 0.9 : 0.85)));
-    g.addColorStop(0.55, rgba(tone.tip, p.alpha * (dark ? 0.92 : 0.94)));
-    g.addColorStop(1, rgba(tone.tip, p.alpha * (dark ? 0.96 : 0.96)));
-    c.fillStyle = g;
-
-    // Classic notched sakura petal silhouette
-    c.beginPath();
-    c.moveTo(0, s * 0.85);
-    c.bezierCurveTo(s * 0.88, s * 0.48, s * 0.92, -s * 0.56, s * 0.24, -s);
-    c.lineTo(0, -s * 0.68);
-    c.lineTo(-s * 0.24, -s);
-    c.bezierCurveTo(-s * 0.92, -s * 0.56, -s * 0.88, s * 0.48, 0, s * 0.85);
-    c.closePath();
-    c.fill();
-
-    // Subtle delicate edge & center crease
-    c.strokeStyle = rgba(tone.base, p.alpha * (dark ? 0.3 : 0.35));
-    c.lineWidth = 0.55;
-    c.stroke();
-
-    c.beginPath();
-    c.moveTo(0, s * 0.7);
-    c.lineTo(0, -s * 0.35);
-    c.stroke();
-
-    c.restore();
+  const timers = new Set<ReturnType<typeof setTimeout>>();
+  const scheduleTimer = (fn: () => void, ms: number) => {
+    const id = setTimeout(() => {
+      timers.delete(id);
+      fn();
+    }, ms);
+    timers.add(id);
+    return id;
   };
 
-  const renderAll = () => {
-    if (!ctx) return;
-    const dark = isDarkMode();
-    ctx.clearRect(0, 0, width, height);
-    for (const p of petals) {
-      if (p.landed) drawPetal(ctx, p, dark);
-    }
-    for (const p of petals) {
-      if (!p.landed) drawPetal(ctx, p, dark);
-    }
+  let resizeTimer: ReturnType<typeof setTimeout> | undefined;
+  const onResize = () => {
+    if (resizeTimer !== undefined) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      resizeTimer = undefined;
+      measure();
+      drawDrift();
+    }, 100);
   };
-
-  const stopResize = handle.onResize(() => {
-    const next = handle.getSize();
-    const dy = next.height - height;
-    const sx = width > 0 ? next.width / width : 1;
-    width = next.width;
-    height = next.height;
-    for (const p of petals) {
-      p.x *= sx;
-      if (p.landed) {
-        p.restY = Math.max(height - 26, Math.min(height - 5, p.restY + dy));
-        p.y = p.restY;
-      } else {
-        p.restY = height - (6 + Math.random() * 19);
-      }
-    }
-    if (still) renderAll();
-  });
+  addEventListener("resize", onResize);
 
   if (still) {
-    renderAll();
     return () => {
-      stopResize();
-      canvas.remove();
+      if (resizeTimer !== undefined) clearTimeout(resizeTimer);
+      removeEventListener("resize", onResize);
+      layer.remove();
     };
   }
 
-  let lastMx = 0;
-  let lastMy = 0;
-  const onMove = (e: PointerEvent) => {
-    if (e.pointerType !== "mouse") return;
-    const mvx = Math.max(-22, Math.min(22, e.clientX - lastMx));
-    const mvy = Math.max(-22, Math.min(22, e.clientY - lastMy));
-    lastMx = e.clientX;
-    lastMy = e.clientY;
-    const speed = Math.hypot(mvx, mvy);
-    if (speed < 1.5) return;
+  const makePetalEl = (colorIdx: number): HTMLElement => {
+    const el = document.createElement("span");
+    el.className = "confetti-spring-petal";
+    el.innerHTML = petalSvg;
+    el.style.setProperty(
+      "--petal-color",
+      PETAL_COLORS[colorIdx % PETAL_COLORS.length]!,
+    );
+    petalsLayer.append(el);
+    return el;
+  };
 
-    const radius = 125;
-    for (const p of petals) {
-      const dx = p.x - e.clientX;
-      const dy = p.y - e.clientY;
-      const dist = Math.hypot(dx, dy);
-      if (dist < radius && dist > 0.5) {
-        const strength = (1 - dist / radius) * Math.min(1, speed / 12);
-        if (p.landed) {
-          p.landed = false;
-          p.fading = false;
-          p.alpha = 1;
-          p.vy = -1.6 - Math.random() * 2.2 * strength;
-          p.vx = mvx * 0.22 + (Math.random() - 0.5) * 1.4;
-          p.vRot = (Math.random() - 0.5) * 0.14;
-        } else {
-          // Gentle swirling vortex around moving cursor
-          p.vx += mvx * 0.08 * strength - (dy / dist) * strength * 0.3;
-          p.vy +=
-            mvy * 0.05 * strength +
-            (dx / dist) * strength * 0.12 -
-            0.14 * strength;
-          p.vRot += (mvx >= 0 ? 1 : -1) * 0.02 * strength;
-        }
+  const canopyOrigin = () => {
+    if (sceneRect.width > 0) {
+      return {
+        x: sceneRect.left + sceneRect.width * (0.2 + Math.random() * 0.68),
+        y: sceneRect.top + sceneRect.height * (0.22 + Math.random() * 0.3),
+      };
+    }
+    const w = Math.min(156, Math.max(96, viewW * 0.125));
+    return {
+      x: 16 + Math.random() * w * 0.68,
+      y: viewH - w * (0.48 + Math.random() * 0.22),
+    };
+  };
+
+  const bankHeightAt = (x: number): number => {
+    const bankH = driftRect.height > 0 ? driftRect.height : 24;
+    const t = Math.max(0, Math.min(1, x / Math.max(1, viewW)));
+    const idx = Math.round(t * (SAMPLES - 1));
+    return bankH * (depths[idx] ?? 0.35);
+  };
+
+  const liftDriftAt = (x: number) => {
+    const center = (x / Math.max(1, viewW)) * (SAMPLES - 1);
+    drift.style.removeProperty("--pace");
+    depths = depths.map((d, i) => {
+      const near = Math.exp(-((i - center) ** 2) / 14);
+      return Math.min(FULL[i]!, d + 0.055 * near * (FULL[i]! - d));
+    });
+    drawDrift();
+  };
+
+  const resetPetal = (p: Petal, origin?: { x: number; y: number }) => {
+    const startPos = origin ?? canopyOrigin();
+    p.x = startPos.x;
+    p.y = startPos.y;
+    p.vx = 0.8 + Math.random() * 1.45;
+    p.vy = 0.08 + Math.random() * 0.22;
+    p.rot = Math.random() * Math.PI * 2;
+    p.vRot = (Math.random() - 0.5) * 0.04;
+    p.tilt = Math.random() * Math.PI * 2;
+    p.vTilt = 0.02 + Math.random() * 0.022;
+    p.roll = Math.random() * Math.PI * 2;
+    p.vRoll = 0.015 + Math.random() * 0.018;
+    p.swayPhase = Math.random() * Math.PI * 2;
+    p.scale = 0.86 + Math.random() * 0.42;
+    p.age = 0;
+    p.landed = false;
+    p.fadeAge = 0;
+    p.maxOpacity = 0.78 + Math.random() * 0.18;
+  };
+
+  const renderPetal = (p: Petal) => {
+    const fadeIn = Math.min(1, p.age / 200);
+    const fadeOut = p.landed ? Math.max(0, 1 - p.fadeAge / 260) : 1;
+    const opacity = p.maxOpacity * fadeIn * fadeOut;
+    const sx = Math.max(0.5, Math.abs(Math.cos(p.roll))) * p.scale;
+    const sy = p.landed
+      ? 0.52 * p.scale
+      : Math.max(0.46, Math.abs(Math.cos(p.tilt))) * p.scale;
+
+    p.el.style.opacity = `${opacity.toFixed(3)}`;
+    p.el.style.transform = `translate3d(${(p.x - 6).toFixed(1)}px, ${(p.y - 5.2).toFixed(1)}px, 0) rotate(${p.rot.toFixed(2)}rad) scale(${sx.toFixed(2)}, ${sy.toFixed(2)})`;
+  };
+
+  const petals: Petal[] = [];
+  let transientCount = 0;
+
+  const advancePetal = (p: Petal, dtMs: number, now: number): boolean => {
+    const step = dtMs / 16.67;
+    p.age += dtMs;
+
+    if (p.landed) {
+      p.fadeAge += dtMs;
+      if (p.fadeAge >= 260) return false;
+      renderPetal(p);
+      return true;
+    }
+
+    const gust = Math.sin(now * 0.001 + p.swayPhase) * 0.014 + 0.01;
+    p.vx = Math.min(2.65, Math.max(0.45, p.vx + gust * step));
+    p.vy = Math.min(0.58, p.vy + 0.004 * step);
+    p.x += p.vx * step;
+    p.y += p.vy * step;
+    p.rot += (p.vRot + p.vx * 0.008) * step;
+    p.tilt += p.vTilt * step;
+    p.roll += p.vRoll * step;
+
+    if (p.x > viewW + 18) return false;
+
+    const groundY = viewH - 3 - bankHeightAt(p.x);
+    if (p.y >= groundY && p.vy > 0 && p.age > 220) {
+      p.y = groundY;
+      p.landed = true;
+      p.fadeAge = 0;
+      liftDriftAt(p.x);
+    }
+
+    renderPetal(p);
+    return true;
+  };
+
+  for (let i = 0; i < POOL_SIZE; i++) {
+    const p: Petal = {
+      el: makePetalEl(i),
+      transient: false,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      rot: 0,
+      vRot: 0,
+      tilt: 0,
+      vTilt: 0,
+      roll: 0,
+      vRoll: 0,
+      swayPhase: 0,
+      scale: 1,
+      age: 0,
+      landed: false,
+      fadeAge: 0,
+      maxOpacity: 0.85,
+    };
+    resetPetal(p);
+    // Pre-seed staggered flight paths so petals sweep right across the floor on load.
+    const preFrames = Math.floor((i / POOL_SIZE) * 320);
+    for (let f = 0; f < preFrames; f++) {
+      if (!advancePetal(p, 16.67, f * 16.67)) {
+        resetPetal(p);
+        break;
       }
+    }
+    petals.push(p);
+  }
+
+  const spawnBurst = (
+    count: number,
+    originFn: () => { x: number; y: number },
+    upward = false,
+  ) => {
+    for (let i = 0; i < count; i++) {
+      if (transientCount >= MAX_TRANSIENT) return;
+      transientCount++;
+      const p: Petal = {
+        el: makePetalEl(Math.floor(Math.random() * PETAL_COLORS.length)),
+        transient: true,
+        x: 0,
+        y: 0,
+        vx: 0,
+        vy: 0,
+        rot: 0,
+        vRot: 0,
+        tilt: 0,
+        vTilt: 0,
+        roll: 0,
+        vRoll: 0,
+        swayPhase: 0,
+        scale: 1,
+        age: 0,
+        landed: false,
+        fadeAge: 0,
+        maxOpacity: 0.85,
+      };
+      resetPetal(p, originFn());
+      if (upward) {
+        p.vx = (Math.random() - 0.3) * 1.4;
+        p.vy = -0.95 - Math.random() * 0.7;
+      } else {
+        p.vx = 0.55 + Math.random() * 1.05;
+        p.vy = 0.1 + Math.random() * 0.45;
+      }
+      p.age = 80;
+      petals.push(p);
     }
   };
 
-  addEventListener("pointermove", onMove, { passive: true });
-
   let raf = 0;
+  let lastFrame = 0;
   const tick = (now: number) => {
     raf = requestAnimationFrame(tick);
-    if (document.hidden) return;
-
-    let airborneCount = 0;
-    let landedCount = 0;
+    if (document.hidden) {
+      lastFrame = now;
+      return;
+    }
+    const dt = lastFrame ? Math.min(40, now - lastFrame) : 16.67;
+    lastFrame = now;
 
     for (let i = petals.length - 1; i >= 0; i--) {
       const p = petals[i]!;
-      if (p.fading) {
-        p.alpha -= 0.015;
-        if (p.alpha <= 0) {
+      const alive = advancePetal(p, dt, now);
+      if (!alive) {
+        if (p.transient) {
+          p.el.remove();
           petals.splice(i, 1);
-          continue;
-        }
-      }
-
-      if (p.landed) {
-        landedCount++;
-        continue;
-      }
-
-      airborneCount++;
-      const breeze = Math.sin(now * 0.0008 + p.swayPhase) * 0.032 + 0.01;
-      p.vx = (p.vx + breeze) * 0.985;
-      p.vy = p.vy * 0.982 + 0.017;
-      if (p.vy > 1.35) p.vy = 1.35;
-
-      p.x += p.vx;
-      p.y += p.vy;
-      p.rot += p.vRot + p.vx * 0.008;
-      p.tilt += p.vTilt;
-      p.roll += p.vRoll;
-
-      if (p.x > width + 24) p.x = -20;
-      else if (p.x < -24) p.x = width + 20;
-
-      if (p.y >= p.restY && p.vy > 0) {
-        p.y = p.restY;
-        p.vx = 0;
-        p.vy = 0;
-        p.landed = true;
-        landedCount++;
-        airborneCount--;
-      }
-    }
-
-    if (airborneCount < maxAirborne && Math.random() < 0.08) {
-      petals.push(makePetal(false));
-    }
-
-    // Smoothly fade the oldest landed petals above the floor cap
-    if (landedCount > maxLanded) {
-      let excess = landedCount - maxLanded;
-      for (const p of petals) {
-        if (excess <= 0) break;
-        if (p.landed && !p.fading) {
-          p.fading = true;
-          excess--;
+          transientCount = Math.max(0, transientCount - 1);
+        } else {
+          resetPetal(p);
+          renderPetal(p);
         }
       }
     }
-
-    renderAll();
   };
 
   raf = requestAnimationFrame(tick);
 
+  let rustleTimer: ReturnType<typeof setTimeout> | undefined;
+  let perkTimer: ReturnType<typeof setTimeout> | undefined;
+  let lastBrushX: number | undefined;
+  let lastLoft = 0;
+
+  const onInteract = (e: PointerEvent) => {
+    if (e.clientY < viewH - 180) {
+      lastBrushX = undefined;
+      return;
+    }
+
+    const { clientX: x, clientY: y } = e;
+    const inSceneX = x >= sceneRect.left - 8 && x <= sceneRect.right + 8;
+
+    // Tree canopy rustle & blossom shake
+    if (
+      rustleTimer === undefined &&
+      inSceneX &&
+      y >= sceneRect.top - 8 &&
+      y <= sceneRect.top + sceneRect.height * 0.65
+    ) {
+      scene.classList.add("rustle");
+      spawnBurst(5, canopyOrigin, false);
+      rustleTimer = scheduleTimer(() => {
+        rustleTimer = undefined;
+        scene.classList.remove("rustle");
+      }, 620);
+    }
+
+    // Cozy Shiba Inu perk, ear wiggle & rosy cheeks
+    if (
+      perkTimer === undefined &&
+      x >= sceneRect.left + sceneRect.width * 0.45 &&
+      x <= sceneRect.right + 8 &&
+      y >= sceneRect.top + sceneRect.height * 0.52 &&
+      y <= sceneRect.bottom + 6
+    ) {
+      scene.classList.add("perk");
+      spawnBurst(
+        2,
+        () => ({
+          x: sceneRect.left + sceneRect.width * 0.68,
+          y: sceneRect.top + sceneRect.height * 0.56,
+        }),
+        true,
+      );
+      perkTimer = scheduleTimer(() => {
+        perkTimer = undefined;
+        scene.classList.remove("perk");
+      }, 640);
+    }
+
+    // Snow-style mouse brush-aside across the bottom petal drift
+    if (e.pointerType !== "mouse") return;
+    if (driftRect.width <= 0 || y < driftRect.top - 6) {
+      lastBrushX = undefined;
+      return;
+    }
+    const from = lastBrushX ?? x;
+    lastBrushX = x;
+    depths = depths.map((depth, i) => {
+      const at = driftRect.left + (i / (SAMPLES - 1)) * driftRect.width;
+      const gap = Math.max(Math.min(x, from) - at, at - Math.max(x, from), 0);
+      return Math.min(depth, FULL[i]! * (1 - Math.exp(-(gap ** 2) / 2200)));
+    });
+    drift.style.setProperty("--pace", "0.2s");
+    drawDrift();
+
+    const now = performance.now();
+    if (now - lastLoft > 140) {
+      lastLoft = now;
+      spawnBurst(
+        Math.random() < 0.5 ? 2 : 1,
+        () => ({
+          x: x + (Math.random() - 0.5) * 20,
+          y: Math.min(viewH - 8, y),
+        }),
+        true,
+      );
+    }
+  };
+
+  addEventListener("pointermove", onInteract, { passive: true });
+  addEventListener("pointerdown", onInteract, { passive: true });
+
   return () => {
     cancelAnimationFrame(raf);
-    stopResize();
-    removeEventListener("pointermove", onMove);
-    canvas.remove();
+    if (resizeTimer !== undefined) clearTimeout(resizeTimer);
+    for (const id of timers) clearTimeout(id);
+    timers.clear();
+    removeEventListener("resize", onResize);
+    removeEventListener("pointermove", onInteract);
+    removeEventListener("pointerdown", onInteract);
+    layer.remove();
   };
 }
 
@@ -302,6 +444,6 @@ export const spring: Theme = {
   when: "Mar 20 – Apr 10",
   accent: "#f472b6",
   runsOn: schedule.spring,
-  css: baseCss,
+  css,
   start,
 };
