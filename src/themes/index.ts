@@ -58,6 +58,16 @@ export const themes: ThemeEntry[] = [
     load: () => import("./new-year").then((m) => m.newYear),
   },
   {
+    id: "lunar-new-year",
+    name: "Lunar New Year",
+    greeting: "Happy Lunar New Year!",
+    when: "Jan–Feb (Lunar)",
+    accent: "#dc2626",
+    calendarOrder: 3,
+    runsOn: schedule.lunarNewYear,
+    load: () => import("./lunar-new-year").then((m) => m.lunarNewYear),
+  },
+  {
     id: "snow",
     name: "Snow season",
     greeting: "Happy holidays!",

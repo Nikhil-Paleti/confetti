@@ -1,10 +1,28 @@
-import { isFixedRange } from "./shared/dates";
+import { isFixedRange, isWindowAround } from "./shared/dates";
+
+/** Lunar New Year Day 1 (1-indexed [month, day]) for 2025–2036. */
+export const LNY_DATES: Readonly<Record<number, readonly [number, number]>> = {
+  2025: [1, 29],
+  2026: [2, 17],
+  2027: [2, 6],
+  2028: [1, 26],
+  2029: [2, 13],
+  2030: [2, 3],
+  2031: [1, 23],
+  2032: [2, 11],
+  2033: [1, 31],
+  2034: [2, 19],
+  2035: [2, 8],
+  2036: [1, 28],
+};
 
 export const schedule = {
   /** New Year's Eve through January 2. */
   newYear: (day: Date) => isFixedRange(day, 12, 31, 1, 2),
   /** Makar Sankranti / Pongal (Jan 14 – Jan 15). */
   sankranti: (day: Date) => isFixedRange(day, 1, 14, 1, 15),
+  /** Lunar New Year's Eve through Day 3. */
+  lunarNewYear: (day: Date) => isWindowAround(day, LNY_DATES, 1, 2),
   /**
    * True from the Monday of Black Friday's week through January 10. A week
    * whose Monday is November 19 or later has the fourth Thursday,

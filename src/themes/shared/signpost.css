@@ -119,6 +119,17 @@
   --tilt: -1.8deg;
 }
 
+/* Lunar New Year: lacquered crimson & antique gold finish */
+.confetti-signpost--lunar-new-year {
+  --board-bg: light-dark(#8f1818, #5c1111);
+  --board-edge: #eab308;
+  --board-ink: #fef08a;
+  --post-wood: light-dark(#9a6b14, #6e4e10);
+  --post-shadow: light-dark(#6b470c, #473208);
+  --nail: #fde047;
+  --tilt: -1.4deg;
+}
+
 @media (max-width: 560px) {
   .confetti-signpost--snow {
     left: 0;
