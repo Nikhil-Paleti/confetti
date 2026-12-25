@@ -1,0 +1,19 @@
+{
+  "name": "confetti",
+  "description": "Holiday themes for websites and apps, in one line.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --strictPort",
+    "format": "prettier --write .",
+    "verify": "prettier --check . && tsc && vitest run && vite build"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.1",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}
