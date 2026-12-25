@@ -58,6 +58,16 @@ export const themes: ThemeEntry[] = [
     load: () => import("./sankranti").then((m) => m.sankranti),
   },
   {
+    id: "holi",
+    name: "Holi",
+    greeting: "Happy Holi!",
+    when: "Feb–Mar (Lunar)",
+    accent: "#ec4899",
+    calendarOrder: 5,
+    runsOn: schedule.holi,
+    load: () => import("./holi").then((m) => m.holi),
+  },
+  {
     id: "new-year",
     name: "New Year",
     greeting: "Happy New Year!",

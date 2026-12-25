@@ -141,6 +141,23 @@
   --tilt: -1.8deg;
 }
 
+/* Holi: warm ivory parchment that gently catches drifting gulal pigment */
+.confetti-signpost--holi {
+  --board-bg: light-dark(#fffdf9, #241b28);
+  --board-edge: #ec4899;
+  --board-ink: light-dark(#4a154b, #fce7f3);
+  --post-wood: light-dark(#9d4edd, #6d3c94);
+  --post-shadow: light-dark(#6a2b9a, #472363);
+  --nail: #f59e0b;
+  --tilt: -1.5deg;
+}
+
+.confetti-signpost--holi .confetti-signpost-board {
+  transition:
+    border-color 0.5s ease,
+    box-shadow 0.5s ease;
+}
+
 @media (max-width: 560px) {
   .confetti-signpost--snow {
     left: 0;
