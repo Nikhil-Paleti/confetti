@@ -60,6 +60,11 @@ describe("every theme mounts cleanly and tears down with zero leaks", () => {
         expect(child.getAttribute("aria-hidden")).toBe("true");
       }
 
+      const signpost = document.querySelector(".confetti-signpost");
+      expect(signpost).not.toBeNull();
+      expect(signpost?.getAttribute("aria-hidden")).toBe("true");
+      expect(signpost?.textContent).toBe(theme.greeting);
+
       stop();
       expect(document.body.children).toHaveLength(0);
       expect(document.adoptedStyleSheets).toHaveLength(0);
