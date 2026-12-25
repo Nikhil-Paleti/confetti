@@ -169,6 +169,17 @@
   --tilt: -1.6deg;
 }
 
+/* Fourth of July: deep navy wood, crimson trim & brass nails */
+.confetti-signpost--july-fourth {
+  --board-bg: light-dark(#172554, #141e42);
+  --board-edge: #dc2626;
+  --board-ink: #fef9c3;
+  --post-wood: light-dark(#78502a, #5c422c);
+  --post-shadow: light-dark(#4e3319, #3b291a);
+  --nail: #fbbf24;
+  --tilt: -1.5deg;
+}
+
 @media (max-width: 560px) {
   .confetti-signpost--snow {
     left: 0;

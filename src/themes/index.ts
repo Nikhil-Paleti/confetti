@@ -48,6 +48,16 @@ export const themes: ThemeEntry[] = [
     load: () => import("./valentine").then((m) => m.valentine),
   },
   {
+    id: "july-fourth",
+    name: "Fourth of July",
+    greeting: "Happy 4th of July!",
+    when: "Jul 4",
+    accent: "#2563eb",
+    calendarOrder: 7,
+    runsOn: schedule.julyFourth,
+    load: () => import("./july-fourth").then((m) => m.julyFourth),
+  },
+  {
     id: "sankranti",
     name: "Makar Sankranti / Pongal",
     greeting: "Happy Sankranti!",
