@@ -158,6 +158,17 @@
     box-shadow 0.5s ease;
 }
 
+/* Spring & Cherry Blossoms: pale cherrywood & sakura pink finish */
+.confetti-signpost--spring {
+  --board-bg: light-dark(#fff5f8, #271a22);
+  --board-edge: #f472b6;
+  --board-ink: light-dark(#701a45, #fbcfe8);
+  --post-wood: light-dark(#a1626d, #6e454e);
+  --post-shadow: light-dark(#74414a, #4b2d34);
+  --nail: #f9a8d4;
+  --tilt: -1.6deg;
+}
+
 @media (max-width: 560px) {
   .confetti-signpost--snow {
     left: 0;
