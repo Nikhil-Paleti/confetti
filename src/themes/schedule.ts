@@ -23,6 +23,8 @@ export const schedule = {
   sankranti: (day: Date) => isFixedRange(day, 1, 14, 1, 15),
   /** Lunar New Year's Eve through Day 3. */
   lunarNewYear: (day: Date) => isWindowAround(day, LNY_DATES, 1, 2),
+  /** Valentine's Day (Feb 14). */
+  valentine: (day: Date) => isFixedRange(day, 2, 14, 2, 14),
   /**
    * True from the Monday of Black Friday's week through January 10. A week
    * whose Monday is November 19 or later has the fourth Thursday,

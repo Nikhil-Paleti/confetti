@@ -130,6 +130,17 @@
   --tilt: -1.4deg;
 }
 
+/* Valentine's Day: rose vellum & crimson border finish */
+.confetti-signpost--valentine {
+  --board-bg: light-dark(#fff1f2, #2c141c);
+  --board-edge: #e11d48;
+  --board-ink: light-dark(#881337, #fecdd3);
+  --post-wood: light-dark(#9f3a52, #6e283b);
+  --post-shadow: light-dark(#742538, #4b1826);
+  --nail: #fb7185;
+  --tilt: -1.8deg;
+}
+
 @media (max-width: 560px) {
   .confetti-signpost--snow {
     left: 0;
