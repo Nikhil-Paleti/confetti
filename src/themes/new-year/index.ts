@@ -25,7 +25,7 @@ function start(): () => void {
   const fw = startFireworks({
     lightColors: LIGHT_COLORS,
     darkColors: DARK_COLORS,
-    intervalMs: 2200,
+    intervalMs: 2600,
   });
   document.body.append(fw.canvas);
   return fw.stop;
