@@ -98,6 +98,16 @@ export const themes: ThemeEntry[] = [
     load: () => import("./lunar-new-year").then((m) => m.lunarNewYear),
   },
   {
+    id: "halloween",
+    name: "Halloween",
+    greeting: "Happy Halloween!",
+    when: "Oct 25 – Oct 31",
+    accent: "#f97316",
+    calendarOrder: 8,
+    runsOn: schedule.halloween,
+    load: () => import("./halloween").then((m) => m.halloween),
+  },
+  {
     id: "spring",
     name: "Spring & Cherry Blossoms",
     greeting: "Happy Spring!",

@@ -47,6 +47,8 @@ export const schedule = {
   spring: (day: Date) => isFixedRange(day, 3, 20, 4, 10),
   /** Fourth of July (Jul 4). */
   julyFourth: (day: Date) => isFixedRange(day, 7, 4, 7, 4),
+  /** Halloween week (Oct 25 – Oct 31). */
+  halloween: (day: Date) => isFixedRange(day, 10, 25, 10, 31),
   /**
    * True from the Monday of Black Friday's week through January 10. A week
    * whose Monday is November 19 or later has the fourth Thursday,
