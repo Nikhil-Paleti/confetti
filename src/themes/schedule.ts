@@ -1,4 +1,8 @@
-import { isFixedRange, isWindowAround } from "./shared/dates";
+import {
+  isFixedRange,
+  isWindowAround,
+  nthWeekdayOfMonth,
+} from "./shared/dates";
 
 /** Lunar New Year Day 1 (1-indexed [month, day]) for 2025–2036. */
 export const LNY_DATES: Readonly<Record<number, readonly [number, number]>> = {
@@ -68,6 +72,13 @@ export const schedule = {
   halloween: (day: Date) => isFixedRange(day, 10, 25, 10, 31),
   /** Chhoti Diwali through Govardhan Puja (3 days around Diwali night). */
   diwali: (day: Date) => isWindowAround(day, DIWALI_DATES, 1, 1),
+  /** Thanksgiving Day and the Friday after (4th Thursday of Nov). */
+  thanksgiving: (day: Date) => {
+    if (day.getMonth() !== 10) return false;
+    const thu = nthWeekdayOfMonth(day.getFullYear(), 11, 4, 4);
+    const d = day.getDate();
+    return d >= thu && d <= thu + 1;
+  },
   /**
    * True from the Monday of Black Friday's week through January 10. A week
    * whose Monday is November 19 or later has the fourth Thursday,
