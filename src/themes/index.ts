@@ -1,3 +1,5 @@
+import { snow } from "./snow";
+
 export interface Theme {
   /** What is being celebrated. */
   name: string;
@@ -16,4 +18,4 @@ export interface Theme {
  * one goes above a long one it falls in. A theme taken out of the list is off
  * everywhere.
  */
-export const themes: Theme[] = [];
+export const themes: Theme[] = [snow];
