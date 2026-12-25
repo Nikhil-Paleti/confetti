@@ -6,7 +6,7 @@
     <title>confetti — Holiday themes for websites and apps</title>
     <meta
       name="description"
-      content="Drop one script tag into any website to celebrate 13 global, Indian, and US festivals with unique ambient scenes and content-aware greeting characters."
+      content="Drop one script tag into any website to celebrate holidays with handcrafted, lightweight, CSP-safe interactive themes."
     />
     <link
       rel="icon"
@@ -46,9 +46,9 @@
       <section class="hero">
         <h1>Holiday themes for websites and apps, in one line.</h1>
         <p class="lead">
-          Thirteen handcrafted celebrations across the year—each with its own
-          ambient scene and corner characters holding a greeting sign that
-          politely ducks behind scrolling content.
+          Handcrafted celebrations that activate automatically on their own
+          days—lightweight, CSP-safe, and designed to stay out of your visitors'
+          way.
         </p>
 
         <div class="now-bar" aria-live="polite">
@@ -91,19 +91,19 @@
           </div>
           <pre><code id="embed-code">&lt;script type="module" src="https://nikhil-paleti.github.io/confetti/v1.js"&gt;&lt;/script&gt;</code></pre>
           <p class="embed-tip">
-            Preview any festival on your own site anytime with
-            <code id="preview-param">?confetti=diwali</code>, or silence it with
-            <code>?confetti=off</code>.
+            Preview any celebration on your own site anytime with
+            <code id="preview-param">?confetti=new-year</code>, or silence it
+            with <code>?confetti=off</code>.
           </p>
         </div>
       </section>
 
       <section class="calendar-section" aria-labelledby="calendar-heading">
         <div class="section-head">
-          <h2 id="calendar-heading">Celebration calendar</h2>
+          <h2 id="calendar-heading">Celebrations</h2>
           <p>
-            Click any festival to preview it live on this page. Shorter
-            festivals automatically override longer seasons they fall inside.
+            Click any celebration to preview it live right here. Shorter
+            holidays automatically override longer seasons they fall inside.
           </p>
         </div>
         <div id="calendar-grid" class="calendar-grid"></div>
@@ -113,22 +113,22 @@
         <div class="section-head">
           <h2 id="playground-heading">Try interacting &amp; scrolling</h2>
           <p>
-            Every celebration is designed to stay out of your visitors' way:
-            zero blocking clicks, CSP-safe stylesheets, light &amp; dark mode
-            support, and automatic reduced-motion fallbacks.
+            Every celebration respects light &amp; dark mode, reduced motion,
+            printing, and strict Content-Security-Policy headers.
           </p>
         </div>
         <div class="playground-grid">
           <article class="note">
-            <h3>Polite ducking</h3>
+            <h3>New Year fireworks</h3>
             <p>
-              Scroll down so this text or the buttons below reach the bottom
-              corners of the window. Watch the mascots and their greeting sign
-              tuck down out of sight until the page is clear again.
+              Click anywhere in open space on the page to launch a shell
+              straight to your cursor. Switch between light and dark mode above
+              to see both calibrated palettes—weeping willows, 3D
+              chrysanthemums, double rings, and crackling palms.
             </p>
             <div class="sample-actions">
               <button id="sample-cycle" class="btn-solid" type="button">
-                Surprise me with a festival
+                Switch celebration
               </button>
               <button id="sample-today" class="btn-ghost" type="button">
                 Show today's theme
@@ -136,23 +136,17 @@
             </div>
           </article>
           <article class="note">
-            <h3>Tactile physics</h3>
+            <h3>Snow season</h3>
             <p>
-              Brush your mouse along the bottom drift on
-              <strong>Snow</strong>, <strong>Thanksgiving</strong>,
-              <strong>Spring</strong>, <strong>Holi</strong>, or
-              <strong>Christmas</strong> to clear and scatter the pile. Hover
-              near the bottom lamps on <strong>Diwali</strong> to flare the
-              diyas, push wind through <strong>Sankranti</strong> kites, swing
-              <strong>Lunar New Year</strong> lanterns, dodge
-              <strong>Halloween</strong> bats, or click the sky on
-              <strong>New Year</strong> and <strong>4th of July</strong> to
-              launch fireworks.
+              Sweep your mouse along the bottom edge to brush the snow pile
+              aside and watch the four characters settle into the drift. Scroll
+              down so text or buttons reach the corners and they'll politely
+              duck out of sight.
             </p>
             <p class="footnote">
-              On non-holiday days, <code>v1.js</code> loads less than 2 KB and
-              leaves the page completely untouched. Each celebration chunk loads
-              only on its own days.
+              On ordinary days, <code>v1.js</code> loads less than 1 KB and
+              leaves the page untouched. Each celebration loads only on its own
+              days.
             </p>
           </article>
         </div>
@@ -161,7 +155,7 @@
 
     <footer class="footer">
       <p>
-        Built with zero runtime dependencies. View source or add a festival on
+        Zero runtime dependencies. View source on
         <a
           href="https://github.com/Nikhil-Paleti/confetti"
           target="_blank"

@@ -1,19 +1,5 @@
-import { svgSignGroup } from "../shared/svgSign";
-
-const snowSign = svgSignGroup({
-  text: "Happy holidays!",
-  bg: "#263854",
-  border: "#8bb8f0",
-  ink: "#ffffff",
-  post: "#a0673a",
-  rightX: -12,
-  topAccent: (x, y, w) =>
-    `<path fill="#cbdcf8" d="M${x + 6} ${y}q${w * 0.25} -4.5 ${w * 0.5} -1t${w * 0.42} 1z"/>`,
-});
-
-// Who stands in the pile: a snowman, a penguin (holding the "Happy holidays!"
-// signpost), a fox and a polar bear, two on the right and two on the left.
-// A wider viewBox makes its character smaller.
+// Who stands in the pile: a snowman, a penguin, a fox and a polar bear, two on
+// the right and two on the left. A wider viewBox makes its character smaller.
 export const characters = `
 <b><svg viewBox="0 0 64 72" fill="none">
   <path d="M15 50 5 41M49 50l10-9" stroke="#a0673a" stroke-width="3.4" stroke-linecap="round"/>
@@ -27,8 +13,7 @@ export const characters = `
   <circle fill="#ff4f87" cx="32" cy="4" r="4.5"/>
 </svg></b>
 <b><svg viewBox="-6 -14 76 86" fill="none">
-  ${snowSign}
-  <path d="M11 41 -4 45M53 41l4 12" stroke="#1f58cc" stroke-width="11" stroke-linecap="round"/>
+  <path d="M11 41 7 53M53 41l4 12" stroke="#1f58cc" stroke-width="11" stroke-linecap="round"/>
   <path fill="#2f74fa" d="M32 8c13 0 21 9 21 23v21c0 13-8 20-21 20s-21-7-21-20V31C11 17 19 8 32 8z"/>
   <path fill="#fff" d="M32 25c3-5 14-5 14 5 0 5-2 7-2 13v9c0 10-5 14-12 14s-12-4-12-14v-9c0-6-2-8-2-13 0-10 11-10 14-5z"/>
   <path class="eyes" d="M25 29h0M39 29h0" stroke="#1d2433" stroke-width="4.6" stroke-linecap="round"/>

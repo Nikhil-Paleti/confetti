@@ -31,17 +31,6 @@ export function createLayer(className: string): HTMLDivElement {
   return layer;
 }
 
-/**
- * Helper to create an in-world greeting sign element (e.g., wooden signpost,
- * scroll, pennant) that displays the theme's greeting.
- */
-export function createSign(greeting: string, extraClass = ""): HTMLSpanElement {
-  const sign = document.createElement("span");
-  sign.className = extraClass ? `confetti-sign ${extraClass}` : "confetti-sign";
-  sign.textContent = greeting;
-  return sign;
-}
-
 /** Returns true if the visitor prefers reduced motion. */
 export function prefersReducedMotion(): boolean {
   return (
