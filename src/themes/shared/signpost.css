@@ -314,6 +314,17 @@
   --tilt: -1.7deg;
 }
 
+/* Christmas: deep pine wood, holly crimson border & gold nails */
+.confetti-signpost--christmas {
+  --board-bg: light-dark(#143825, #102a1d);
+  --board-edge: #dc2626;
+  --board-ink: #fef3c7;
+  --post-wood: light-dark(#78502a, #5c3a1a);
+  --post-shadow: light-dark(#4e3319, #3b2410);
+  --nail: #fbbf24;
+  --tilt: -1.5deg;
+}
+
 @media (hover: none) {
   .confetti-signpost-close {
     opacity: 0.82;

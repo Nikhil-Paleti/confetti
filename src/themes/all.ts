@@ -1,4 +1,5 @@
 import type { Theme } from ".";
+import { christmas } from "./christmas";
 import { diwali } from "./diwali";
 import { halloween } from "./halloween";
 import { holi } from "./holi";
@@ -17,6 +18,7 @@ import { valentine } from "./valentine";
  * `v1.ts` never imports this file and keeps lazy-loading per festival.
  */
 export const allThemes: Readonly<Record<string, Theme>> = {
+  christmas,
   diwali,
   halloween,
   holi,
