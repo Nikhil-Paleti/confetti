@@ -38,6 +38,16 @@ export interface ThemeEntry {
  */
 export const themes: ThemeEntry[] = [
   {
+    id: "valentine",
+    name: "Valentine's Day",
+    greeting: "Happy Valentine's Day!",
+    when: "Feb 14",
+    accent: "#f43f5e",
+    calendarOrder: 4,
+    runsOn: schedule.valentine,
+    load: () => import("./valentine").then((m) => m.valentine),
+  },
+  {
     id: "sankranti",
     name: "Makar Sankranti / Pongal",
     greeting: "Happy Sankranti!",

@@ -3,6 +3,7 @@ import { lunarNewYear } from "./lunar-new-year";
 import { newYear } from "./new-year";
 import { sankranti } from "./sankranti";
 import { snow } from "./snow";
+import { valentine } from "./valentine";
 
 /**
  * Eager map used exclusively by the interactive showcase page so switching
@@ -14,4 +15,5 @@ export const allThemes: Readonly<Record<string, Theme>> = {
   "new-year": newYear,
   sankranti,
   snow,
+  valentine,
 };
