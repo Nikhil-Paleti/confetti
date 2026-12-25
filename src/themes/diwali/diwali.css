@@ -1,0 +1,283 @@
+/* Diwali — Festival of Lights & Firecrackers: sandstone veranda ledge with
+   subtle rangoli dots, bottom-left Cracker Corner (emerald glass bottle +
+   rocket, foil-wrapped Anar, ornate coiled Chakri, marigold blooms), braided
+   Mirchi Ladi garland, ornate glowing terracotta diyas, and a calibrated 60fps
+   pyrotechnic canvas staying cleanly in the bottom band. */
+.confetti-diwali {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  overflow: hidden;
+  pointer-events: none;
+  animation: confetti-diwali-show 0.55s ease-out;
+}
+
+.confetti-diwali-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+}
+
+/* Warm sandstone veranda ledge with repeating gold rangoli dots */
+.confetti-diwali-ledge {
+  position: absolute;
+  inset: auto 0 0;
+  height: 8px;
+  z-index: 1;
+  background:
+    repeating-radial-gradient(
+      circle at 18px 4px,
+      light-dark(rgba(254, 243, 199, 0.72), rgba(251, 191, 36, 0.34)) 0 1.4px,
+      transparent 1.4px 36px
+    ),
+    linear-gradient(
+      to top,
+      light-dark(#c89a70, #2b1d16),
+      light-dark(#e9cca9, #473024)
+    );
+  border-top: 1px solid
+    light-dark(rgba(255, 248, 230, 0.85), rgba(245, 158, 11, 0.28));
+}
+
+/* Bottom-left Cracker Corner vignette */
+.confetti-diwali-corner {
+  position: absolute;
+  left: clamp(8px, 2vw, 30px);
+  bottom: -2px;
+  width: clamp(122px, 12.2vw, 154px);
+  z-index: 3;
+  transform-origin: bottom center;
+}
+
+/* Braided red-paper Mirchi Ladi garland */
+.confetti-diwali-ladi {
+  position: absolute;
+  left: calc(clamp(8px, 2vw, 30px) + clamp(130px, 13vw, 166px));
+  bottom: 2px;
+  width: clamp(114px, 11.8vw, 150px);
+  z-index: 2;
+  transform-origin: left center;
+}
+
+.confetti-diwali-ladi.popping {
+  animation: confetti-diwali-shudder 0.52s ease-in-out;
+}
+
+/* Responsive glowing terracotta diya lineup */
+.confetti-diwali-diyas {
+  position: absolute;
+  bottom: 0;
+  left: calc(clamp(8px, 2vw, 30px) + clamp(266px, 26.5vw, 342px));
+  right: calc(clamp(18px, 3.2vw, 48px) + 178px);
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.confetti-diwali-diya {
+  width: clamp(34px, 3.4vw, 44px);
+  transform-origin: center bottom;
+}
+
+.confetti-diwali-corner svg,
+.confetti-diwali-ladi svg,
+.confetti-diwali-diya svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Adaptive shadows & reloadable bottle rocket */
+.diwali-shadow {
+  fill: light-dark(rgba(68, 26, 12, 0.2), rgba(0, 0, 0, 0.45));
+}
+
+.diwali-bottle-rocket {
+  transition: opacity 0.28s ease;
+}
+
+.diwali-bottle-rocket.launched {
+  opacity: 0;
+}
+
+/* Living ember, halo & flame micro-animations */
+.diwali-anar-tip,
+.diwali-ladi-ember {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: confetti-diwali-ember 1.6s ease-in-out infinite alternate;
+}
+
+.diwali-diya-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.72;
+  animation: confetti-diwali-halo 2.2s ease-in-out infinite alternate;
+}
+
+[data-theme="dark"] .diwali-diya-halo {
+  opacity: 1;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .diwali-diya-halo {
+    opacity: 1;
+  }
+}
+
+.diwali-flame {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: confetti-diwali-flicker 1.35s ease-in-out infinite alternate;
+}
+
+.confetti-diwali-diya:nth-child(2) .diwali-flame {
+  animation-delay: 0.28s;
+  animation-duration: 1.52s;
+}
+
+.confetti-diwali-diya:nth-child(3) .diwali-flame {
+  animation-delay: 0.62s;
+  animation-duration: 1.2s;
+}
+
+.confetti-diwali-diya:nth-child(4) .diwali-flame {
+  animation-delay: 0.45s;
+  animation-duration: 1.44s;
+}
+
+.confetti-diwali-diya.flare .diwali-flame {
+  animation: confetti-diwali-flare 0.45s ease-out;
+}
+
+@media (max-width: 780px) {
+  .confetti-diwali-diya:nth-child(2),
+  .confetti-diwali-diya:nth-child(4) {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .confetti-diwali-ledge {
+    height: 6px;
+  }
+  .confetti-diwali-corner {
+    left: 4px;
+    width: 96px;
+  }
+  .confetti-diwali-ladi {
+    left: 106px;
+    width: 78px;
+    bottom: 1px;
+  }
+  .confetti-diwali-diyas {
+    left: 192px;
+    right: 146px;
+    justify-content: center;
+  }
+  .confetti-diwali-diya {
+    width: 32px;
+  }
+  .confetti-diwali-diya:nth-child(n + 2) {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .confetti-diwali-corner {
+    width: 84px;
+  }
+  .confetti-diwali-ladi {
+    left: 92px;
+    width: 66px;
+  }
+  .confetti-diwali-diyas {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-diwali,
+  .confetti-diwali * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .confetti-diwali {
+    display: none !important;
+  }
+}
+
+@keyframes confetti-diwali-show {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes confetti-diwali-ember {
+  from {
+    opacity: 0.65;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes confetti-diwali-halo {
+  from {
+    transform: scale(0.92);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes confetti-diwali-flicker {
+  0% {
+    transform: scaleY(0.94) skewX(-2deg);
+  }
+  50% {
+    transform: scaleY(1.06) skewX(2.5deg);
+  }
+  100% {
+    transform: scaleY(0.97) skewX(-1.5deg);
+  }
+}
+
+@keyframes confetti-diwali-flare {
+  0% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(1.36, 1.48);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes confetti-diwali-shudder {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  20% {
+    transform: translateY(-2px) rotate(-0.8deg);
+  }
+  45% {
+    transform: translateY(0) rotate(0.9deg);
+  }
+  70% {
+    transform: translateY(-1.5px) rotate(-0.5deg);
+  }
+}
