@@ -11,7 +11,7 @@ Put this line in the page's `<head>`:
 <script type="module" src="https://nikhil-paleti.github.io/confetti/v1.js"></script>
 ```
 
-It runs today's theme, if there is one. Append `?confetti=<id>` to preview a theme on any day, or `?confetti=off` to hide it. If the page has a Content-Security-Policy, add that address to `script-src`.
+It runs today's theme, if there is one. Append `?confetti=<id>` to preview a theme on any day, or `?confetti=off` to hide it. If the page has a Content-Security-Policy, add `https://nikhil-paleti.github.io/confetti/` (with the trailing slash) to `script-src`.
 
 ## Turn it off
 
