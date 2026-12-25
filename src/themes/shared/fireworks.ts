@@ -134,16 +134,16 @@ export function startFireworks({
       const count = 42;
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
-        const speed = 1.1 + Math.random() * 1.85;
+        const speed = 1.0 + Math.random() * 1.75;
         sparks.push({
           x: r.x,
           y: r.y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed - 0.25,
-          drag: 0.966,
-          gravity: 0.044,
+          drag: 0.968,
+          gravity: 0.036,
           life: 0,
-          maxLife: 62 + Math.random() * 24,
+          maxLife: 76 + Math.random() * 28,
           colorIdx: i % 5 === 0 ? altIdx : r.colorIdx,
           size: 1.8 + Math.random() * 0.9,
           strobe: Math.random() < 0.34,
@@ -156,16 +156,16 @@ export function startFireworks({
       const outer = 28;
       for (let i = 0; i < outer; i++) {
         const angle = (Math.PI * 2 * i) / outer;
-        const speed = 2.05 + (Math.random() - 0.5) * 0.16;
+        const speed = 1.9 + (Math.random() - 0.5) * 0.14;
         sparks.push({
           x: r.x,
           y: r.y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          drag: 0.96,
-          gravity: 0.028,
+          drag: 0.964,
+          gravity: 0.024,
           life: 0,
-          maxLife: 50 + Math.random() * 12,
+          maxLife: 60 + Math.random() * 14,
           colorIdx: r.colorIdx,
           size: 2.0,
           strobe: true,
@@ -175,16 +175,16 @@ export function startFireworks({
       }
       for (let i = 0; i < 14; i++) {
         const angle = (Math.PI * 2 * i) / 14;
-        const speed = 1.0 + Math.random() * 0.2;
+        const speed = 0.95 + Math.random() * 0.18;
         sparks.push({
           x: r.x,
           y: r.y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          drag: 0.955,
-          gravity: 0.024,
+          drag: 0.96,
+          gravity: 0.02,
           life: 0,
-          maxLife: 42 + Math.random() * 10,
+          maxLife: 50 + Math.random() * 12,
           colorIdx: altIdx,
           size: 1.6,
           strobe: false,
@@ -197,16 +197,16 @@ export function startFireworks({
       const fronds = 13;
       for (let i = 0; i < fronds; i++) {
         const angle = (Math.PI * 2 * i) / fronds + (Math.random() - 0.5) * 0.12;
-        const speed = 1.7 + Math.random() * 0.7;
+        const speed = 1.55 + Math.random() * 0.65;
         sparks.push({
           x: r.x,
           y: r.y,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.35,
-          drag: 0.96,
-          gravity: 0.044,
+          vy: Math.sin(angle) * speed - 0.32,
+          drag: 0.964,
+          gravity: 0.036,
           life: 0,
-          maxLife: 38 + Math.random() * 10,
+          maxLife: 48 + Math.random() * 12,
           colorIdx: r.colorIdx,
           size: 2.2,
           strobe: false,
@@ -220,7 +220,7 @@ export function startFireworks({
       for (let i = 0; i < count; i++) {
         const theta = Math.random() * Math.PI * 2;
         const phi = Math.acos(2 * Math.random() - 1);
-        const speed = 1.5 + Math.random() * 1.2;
+        const speed = 1.35 + Math.random() * 1.15;
         const vx = Math.sin(phi) * Math.cos(theta) * speed;
         const vy = Math.sin(phi) * Math.sin(theta) * speed;
         const depthScale = 0.72 + 0.5 * (Math.cos(phi) * 0.5 + 0.5);
@@ -229,10 +229,10 @@ export function startFireworks({
           y: r.y,
           vx,
           vy,
-          drag: 0.962,
-          gravity: 0.032,
+          drag: 0.966,
+          gravity: 0.026,
           life: 0,
-          maxLife: 50 + Math.random() * 20,
+          maxLife: 62 + Math.random() * 24,
           colorIdx: i % 4 === 0 ? altIdx : r.colorIdx,
           size: (1.45 + Math.random() * 0.9) * depthScale,
           strobe: Math.random() < 0.24,
@@ -250,9 +250,9 @@ export function startFireworks({
     const x = targetX ?? width * (0.08 + Math.random() * 0.84);
     const ty = targetY ?? height * (0.8 + Math.random() * 0.1);
     const startX = x + (Math.random() - 0.5) * 32;
-    const rise = Math.max(32, height - 4 - ty);
-    const steps = Math.max(12, Math.min(22, Math.round(rise / 7)));
-    const g = 0.085;
+    const rise = Math.max(36, height - 4 - ty);
+    const steps = Math.max(22, Math.min(32, Math.round(rise / 4.2)));
+    const g = 0.068;
     rockets.push({
       x: startX,
       y: height - 4,
@@ -371,30 +371,43 @@ export function startFireworks({
   }
 
   // Graceful opening salvo along the bottom edge.
-  const t1 = setTimeout(() => launch(width * 0.84, height * 0.83), 140);
-  const t2 = setTimeout(() => launch(width * 0.16, height * 0.86), 680);
+  const t1 = setTimeout(() => launch(width * 0.84, height * 0.83), 220);
+  const t2 = setTimeout(() => launch(width * 0.16, height * 0.86), 1050);
 
   let raf = 0;
-  let lastLaunch = performance.now();
+  let lastFrame = 0;
+  let autoElapsed = 0;
+  let trailAcc = 0;
 
   const tick = (now: number) => {
     raf = requestAnimationFrame(tick);
-    if (document.hidden || !ctx) return;
+    if (document.hidden || !ctx) {
+      lastFrame = now;
+      return;
+    }
+
+    const dtMs = lastFrame ? Math.min(40, now - lastFrame) : 16.67;
+    lastFrame = now;
+    const step = dtMs / 16.67;
+    trailAcc += dtMs;
+    const recordTrail = trailAcc >= 16;
+    if (recordTrail) trailAcc %= 16;
 
     const dark = isDarkMode();
     ctx.globalCompositeOperation = "source-over";
     ctx.clearRect(0, 0, width, height);
     if (dark) ctx.globalCompositeOperation = "lighter";
 
-    if (now - lastLaunch > intervalMs) {
-      lastLaunch = now;
+    autoElapsed += dtMs;
+    if (autoElapsed >= intervalMs) {
+      autoElapsed = 0;
       launch();
     }
 
     // Soft detonation bloom flashes
     for (let i = flashes.length - 1; i >= 0; i--) {
       const f = flashes[i]!;
-      f.life++;
+      f.life += step;
       if (f.life >= f.maxLife) {
         flashes.splice(i, 1);
         continue;
@@ -414,12 +427,14 @@ export function startFireworks({
     // Rising mortar rockets with crisp tails
     for (let i = rockets.length - 1; i >= 0; i--) {
       const r = rockets[i]!;
-      r.trail.push({ x: r.x, y: r.y });
-      if (r.trail.length > 11) r.trail.shift();
+      if (recordTrail || r.trail.length === 0) {
+        r.trail.push({ x: r.x, y: r.y });
+        if (r.trail.length > 11) r.trail.shift();
+      }
 
-      r.x += r.vx;
-      r.y += r.vy;
-      r.vy += 0.088;
+      r.x += r.vx * step;
+      r.y += r.vy * step;
+      r.vy += 0.068 * step;
 
       const rgb = pickColor(r.colorIdx);
       for (let j = 1; j < r.trail.length; j++) {
@@ -449,30 +464,33 @@ export function startFireworks({
     // Long-exposure sparks with smooth tapered trails & luminous dark-mode glow
     for (let i = sparks.length - 1; i >= 0; i--) {
       const s = sparks[i]!;
-      s.trail.push({ x: s.x, y: s.y });
-      if (s.trail.length > 12) s.trail.shift();
+      if (recordTrail || s.trail.length === 0) {
+        s.trail.push({ x: s.x, y: s.y });
+        if (s.trail.length > 12) s.trail.shift();
+      }
 
-      s.vx *= s.drag;
-      s.vy = s.vy * s.drag + s.gravity;
-      s.x += s.vx;
-      s.y += s.vy;
-      s.life++;
+      const dragStep = Math.pow(s.drag, step);
+      s.vx *= dragStep;
+      s.vy = s.vy * dragStep + s.gravity * step;
+      s.x += s.vx * step;
+      s.y += s.vy * step;
+      s.life += step;
 
       const t = 1 - s.life / s.maxLife;
       if (t <= 0) {
         if (s.crackle && sparks.length < 360) {
           for (let k = 0; k < 5; k++) {
             const a = Math.random() * Math.PI * 2;
-            const spd = 0.9 + Math.random() * 1.5;
+            const spd = 0.85 + Math.random() * 1.35;
             sparks.push({
               x: s.x,
               y: s.y,
               vx: Math.cos(a) * spd,
               vy: Math.sin(a) * spd,
-              drag: 0.945,
-              gravity: 0.038,
+              drag: 0.95,
+              gravity: 0.032,
               life: 0,
-              maxLife: 24 + Math.random() * 12,
+              maxLife: 28 + Math.random() * 14,
               colorIdx: (s.colorIdx + 1) % lightColors.length,
               size: 1.5,
               strobe: true,
@@ -530,18 +548,19 @@ export function startFireworks({
 
     // Optional warm-gold bioluminescent summer fireflies drifting low
     if (fireflies) {
+      const bugDrag = Math.pow(0.975, step);
       for (const b of bugs) {
-        b.vx += Math.sin(now * 0.0009 + b.phase) * 0.012;
-        b.vy += Math.cos(now * 0.0011 + b.phase * 1.3) * 0.008;
-        b.vx *= 0.975;
-        b.vy *= 0.975;
-        b.x += b.vx;
-        b.y += b.vy;
+        b.vx += Math.sin(now * 0.0009 + b.phase) * 0.012 * step;
+        b.vy += Math.cos(now * 0.0011 + b.phase * 1.3) * 0.008 * step;
+        b.vx *= bugDrag;
+        b.vy *= bugDrag;
+        b.x += b.vx * step;
+        b.y += b.vy * step;
 
         const minY = height - 128;
         const maxY = height - 20;
-        if (b.y < minY) b.vy += (minY - b.y) * 0.008;
-        if (b.y > maxY) b.vy -= (b.y - maxY) * 0.012;
+        if (b.y < minY) b.vy += (minY - b.y) * 0.008 * step;
+        if (b.y > maxY) b.vy -= (b.y - maxY) * 0.012 * step;
         if (b.x < -12) b.x = width + 12;
         else if (b.x > width + 12) b.x = -12;
 
