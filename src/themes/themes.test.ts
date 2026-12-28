@@ -89,6 +89,19 @@ describe("celebration schedule and priority", () => {
   });
 });
 
+it("keeps the snow for New Year, with the sign at the snowman's height", async () => {
+  const newYear = await themes.find((t) => t.id === "new-year")!.load();
+  const stop = mountTheme(newYear);
+  expect(document.querySelectorAll(".confetti-canvas")).toHaveLength(1);
+  const animals = document.querySelectorAll<HTMLElement>(".confetti-snow b");
+  expect(animals).toHaveLength(4);
+  const sign = document.querySelector<HTMLElement>(".confetti-signpost")!;
+  const depth = animals[0]!.style.getPropertyValue("--depth");
+  expect(Number(depth)).toBeGreaterThan(0);
+  expect(sign.style.getPropertyValue("--depth")).toBe(depth);
+  stop();
+});
+
 describe("every theme mounts cleanly and tears down with zero leaks", () => {
   for (const entry of themes) {
     it(`mounts and unmounts ${entry.id}`, async () => {
