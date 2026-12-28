@@ -1,9 +1,11 @@
-// The snow and its four animals, with the snowman holding up the greeting.
+// The snow and its four animals, with a few small fireworks above them when the
+// page opens. The snowman holds up the greeting.
 import type { Theme } from "..";
 import { schedule } from "../schedule";
 import { covered } from "../shared/covered";
 import { startSnow } from "../snow";
 import snowCss from "../snow/snow.css?raw";
+import { playFireworks } from "./fireworks";
 import css from "./new-year.css?raw";
 
 /** How long the sign stands on arrival, even over text. A scroll ends it. */
@@ -52,7 +54,9 @@ function start(sign: HTMLElement): () => void {
   sign.addEventListener("focusout", duck, { signal });
 
   let greet: ReturnType<typeof setTimeout> | undefined;
+  let stopFireworks: (() => void) | undefined;
   const open = () => {
+    stopFireworks = playFireworks(document.querySelector(".confetti-snow")!);
     greet = setTimeout(() => {
       greeting = false;
       duck();
@@ -67,6 +71,7 @@ function start(sign: HTMLElement): () => void {
     stop.abort();
     clearTimeout(wait);
     clearTimeout(greet);
+    stopFireworks?.();
     stopSnow();
     sign.classList.remove("down");
   };

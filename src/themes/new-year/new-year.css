@@ -59,3 +59,61 @@
     translate: 0 var(--down);
   }
 }
+
+/* Small fireworks, blended with the page like the snow, so that text stays on
+   top. Each line is a dash that moves out along its path and shrinks away. */
+.confetti-snow .firework {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+.firework path {
+  opacity: 0;
+}
+.firework .rise {
+  stroke-width: 2.5;
+  animation: confetti-firework-rise 0.9s cubic-bezier(0.2, 0.6, 0.4, 1);
+}
+.firework .ray {
+  animation: confetti-firework-burst 1.9s 0.75s cubic-bezier(0.1, 0.7, 0.3, 1);
+}
+/* An offset of 3 is the start of the path and 2 is its end. */
+@keyframes confetti-firework-rise {
+  0% {
+    opacity: 0;
+    stroke-dasharray: 0 3;
+    stroke-dashoffset: 3;
+  }
+  25% {
+    opacity: 0.7;
+    stroke-dasharray: 0.25 2.75;
+    stroke-dashoffset: 2.9;
+  }
+  100% {
+    opacity: 0;
+    stroke-dasharray: 0 3;
+    stroke-dashoffset: 2;
+  }
+}
+@keyframes confetti-firework-burst {
+  0% {
+    opacity: 0;
+    stroke-dasharray: 0 3;
+    stroke-dashoffset: 2.9;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  40% {
+    opacity: 0.85;
+    stroke-dasharray: 0.34 2.66;
+    stroke-dashoffset: 2.5;
+  }
+  100% {
+    opacity: 0;
+    stroke-dasharray: 0 3;
+    stroke-dashoffset: 2;
+  }
+}

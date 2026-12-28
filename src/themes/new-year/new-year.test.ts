@@ -53,6 +53,24 @@ it("ends the greeting when the visitor scrolls", () => {
   expect(isDown()).toBe(true);
 });
 
+it("shows its fireworks once, and none for visitors who ask for less motion", () => {
+  const fireworks = () => document.querySelectorAll(".firework").length;
+  stop = mountTheme(newYear);
+  expect(fireworks()).toBe(0);
+  vi.advanceTimersByTime(1500);
+  expect(fireworks()).toBe(2);
+  vi.advanceTimersByTime(8000);
+  expect(fireworks()).toBe(0);
+  vi.advanceTimersByTime(60_000);
+  expect(fireworks()).toBe(0);
+  stop();
+
+  vi.stubGlobal("matchMedia", () => ({ matches: true }));
+  stop = mountTheme(newYear);
+  vi.advanceTimersByTime(1500);
+  expect(fireworks()).toBe(0);
+});
+
 it("hides and comes back with its button, and greets again", () => {
   behind = document.createElement("button");
   stop = mountTheme(newYear);
