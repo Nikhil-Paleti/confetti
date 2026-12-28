@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountTheme, themes } from ".";
 import { nextOccurrence } from "./shared/dates";
+import { fakeCanvas, mouse } from "./shared/fake-canvas";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -100,6 +101,27 @@ it("keeps the snow for New Year, with the sign at the snowman's height", async (
   expect(Number(depth)).toBeGreaterThan(0);
   expect(sign.style.getPropertyValue("--depth")).toBe(depth);
   stop();
+});
+
+describe("every theme draws while the mouse is about", () => {
+  for (const entry of themes) {
+    it.each(["light", "dark"])(`draws ${entry.id}, %s`, async (color) => {
+      fakeCanvas();
+      document.documentElement.dataset.theme = color;
+      const stop = mountTheme(await entry.load());
+      await vi.advanceTimersByTimeAsync(500);
+      for (let i = 0; i <= 20; i++) {
+        mouse("pointermove", i * 50, 40 + i * 35);
+        if (i % 5 === 1) mouse("pointerdown", i * 50, 40 + i * 35);
+        if (i % 5 === 4) mouse("pointerup", i * 50, 40 + i * 35);
+        await vi.advanceTimersByTimeAsync(200);
+      }
+      stop();
+      expect(vi.getTimerCount()).toBe(0);
+      expect(document.body.children).toHaveLength(0);
+      delete document.documentElement.dataset.theme;
+    });
+  }
 });
 
 describe("every theme mounts cleanly and tears down with zero leaks", () => {

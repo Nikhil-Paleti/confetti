@@ -4,6 +4,7 @@ import type { Theme } from "..";
 import { schedule } from "../schedule";
 import { createLayer } from "../shared/mount";
 import { characters } from "./characters";
+import { HAND, holdSign } from "./sign";
 import css from "./snow.css?raw";
 
 /** How deep the snow gets, 0 to 1, at 64 spots across the window: low mounds. */
@@ -41,24 +42,23 @@ function pile(layer: HTMLElement, sign: HTMLElement): () => void {
     draw();
     box = drift.getBoundingClientRect();
     const width = box.width || 1;
-    for (const who of layer.querySelectorAll("b")) {
-      const spot = (part: number) =>
-        Math.max(
-          0,
-          Math.min(
-            63,
-            Math.round(
-              ((who.offsetLeft + part * who.offsetWidth) / width) * 63,
-            ),
-          ),
-        );
+    // Which of the 64 spots is this far along a character, 0 to 1.
+    const spot = (who: HTMLElement, part: number) => {
+      const x = who.offsetLeft + part * who.offsetWidth;
+      return Math.max(0, Math.min(63, Math.round((x / width) * 63)));
+    };
+    const animals = layer.querySelectorAll("b");
+    for (const who of animals) {
       // The lowest snow under its feet, so none hangs over a cleared spot.
-      const under = depths.slice(spot(0.25), spot(0.75) + 1);
+      const under = depths.slice(spot(who, 0.25), spot(who, 0.75) + 1);
       who.style.setProperty("--depth", `${Math.min(...under)}`);
     }
-    // The sign goes up and down with the snowman.
-    const depth = layer.querySelector("b")!.style.getPropertyValue("--depth");
+    // The sign goes up and down with the snowman, and its post ends in the
+    // snow beside him.
+    const snowman = animals[0]!;
+    const depth = snowman.style.getPropertyValue("--depth");
     sign.style.setProperty("--depth", depth);
+    sign.style.setProperty("--beside", `${depths[spot(snowman, HAND)]}`);
     sign.style.setProperty("--pace", layer.style.getPropertyValue("--pace"));
   };
   settle();
@@ -133,9 +133,11 @@ export function startSnow(sign: HTMLElement): () => void {
   }
   document.body.append(layer);
   const stopPile = pile(layer, sign);
+  const stopSign = holdSign(layer, sign);
 
   return () => {
     stopPile();
+    stopSign();
     layer.remove();
   };
 }

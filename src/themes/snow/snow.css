@@ -1,8 +1,7 @@
-/* The most the snow piles up, and how wide each character is. */
+/* The most the snow piles up. */
 .confetti-snow,
 .confetti-signpost {
   --pile: clamp(32px, 5vw, 56px);
-  --who: clamp(50px, 7vw, 72px);
 }
 /* No box of its own, so that the snow in it can blend with the page. */
 .confetti-snow {
@@ -66,7 +65,7 @@
   position: absolute;
   right: var(--edge);
   bottom: calc(var(--depth) * var(--pile) - 7px);
-  width: var(--who);
+  width: clamp(50px, 7vw, 72px);
   transition: bottom var(--pace, 1s);
 }
 .confetti-snow b:nth-of-type(even) {
@@ -85,47 +84,25 @@
   transform-origin: center;
   animation: confetti-snow-blink 5s infinite;
 }
-/* The snowman holds the sign over himself and the penguin. It moves with him,
-   and its stick is cut off where it goes into the snow. */
-.confetti-signpost:not(.is-dismissed) {
-  --lift: calc(1.2 * var(--who) - 7px);
-  right: max(8px, clamp(12px, 3vw, 56px) - 6px);
-  bottom: calc(var(--depth) * var(--pile) + var(--lift));
-  clip-path: inset(-100vh -100vw calc(-1 * var(--lift)));
-  transition: bottom var(--pace, 1s);
-  transform-origin: calc(100% - 0.92 * var(--who)) calc(100% + var(--lift));
-  animation: none;
+/* The sign goes up and down with the snowman, who holds it. Its post reaches
+   below the snow and is cut off there. */
+.confetti-signpost.is-drawn:not(.is-dismissed) {
+  inset: auto var(--right) calc(var(--depth) * var(--pile) - var(--foot)) auto;
+  clip-path: inset(
+    -100vh -100vw
+      calc((var(--beside) - var(--depth)) * var(--pile) + var(--foot))
+  );
+  transition:
+    bottom var(--pace, 1s),
+    clip-path var(--pace, 1s);
+  transform-origin: var(--stake) calc(100% - var(--foot));
 }
-/* It appears with the snow. */
-.confetti-signpost .confetti-signpost-main {
+.confetti-signpost.is-drawn.wobble {
+  animation: confetti-signpost-wobble 0.65s ease-out;
+}
+.confetti-signpost canvas {
+  display: block;
   animation: confetti-snow-show 0.5s;
-}
-.confetti-signpost .confetti-signpost-board {
-  padding: 5px 14px 6px;
-  border-radius: 8px;
-  font:
-    600 15px/20px "Google Sans Flex",
-    system-ui,
-    sans-serif;
-  box-shadow: none;
-}
-.confetti-signpost .confetti-signpost-board::before,
-.confetti-signpost .confetti-signpost-board::after {
-  content: none;
-}
-.confetti-signpost .confetti-signpost-close {
-  opacity: 1;
-  box-shadow: none;
-}
-.confetti-signpost .confetti-signpost-post {
-  position: absolute;
-  top: 100%;
-  right: calc(0.92 * var(--who) + 2px);
-  width: 6px;
-  height: calc(1.2 * var(--who) + 10px);
-  margin: 0;
-  background: var(--post-wood);
-  clip-path: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .confetti-snow i {
@@ -133,7 +110,7 @@
   }
   .confetti-snow *,
   .confetti-signpost,
-  .confetti-signpost-main {
+  .confetti-signpost canvas {
     transition: none !important;
     animation: none !important;
   }

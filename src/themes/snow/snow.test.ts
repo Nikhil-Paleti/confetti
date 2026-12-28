@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { fakeCanvas } from "../shared/fake-canvas";
 import { snow, startSnow } from ".";
 
 let sign: HTMLElement;
@@ -10,6 +11,7 @@ const move = (pointerType: string, clientX: number, clientY: number) =>
   );
 
 beforeEach(() => {
+  fakeCanvas();
   sign = document.createElement("div");
   vi.useFakeTimers();
   // jsdom lays nothing out: every element gets this box, and the page is empty
@@ -98,6 +100,28 @@ it("moves the sign with the snowman, until it stops", () => {
   stop();
   vi.advanceTimersByTime(100);
   expect(depth()).toBe("1");
+});
+
+it("draws the sign, and takes it down again", async () => {
+  sign.innerHTML = "<div>Happy holidays!</div>";
+  const stop = startSnow(sign);
+  // Not before its font is there.
+  expect(sign.style.visibility).toBe("hidden");
+  await vi.advanceTimersByTimeAsync(0);
+  expect(sign.style.visibility).toBe("");
+  expect(sign.classList.contains("is-drawn")).toBe(true);
+  expect(sign.querySelector("canvas")!.ariaHidden).toBe("true");
+  expect(sign.textContent).toBe("Happy holidays!");
+  stop();
+  expect(sign.classList.contains("is-drawn")).toBe(false);
+  expect(sign.querySelector("canvas")).toBeNull();
+});
+
+it("leaves the sign alone when stopped before its font is there", async () => {
+  startSnow(sign)();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(sign.style.visibility).toBe("");
+  expect(sign.classList.contains("is-drawn")).toBe(false);
 });
 
 // Each year from the Monday of Thanksgiving's week through January 10.
