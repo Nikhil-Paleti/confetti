@@ -81,6 +81,11 @@ export const newYear: Theme = {
   id: "new-year",
   name: "New Year",
   greeting: "Happy New Year!",
+  about() {
+    const today = new Date();
+    const eve = today.getMonth() === 11;
+    return `January 1, the first day of ${today.getFullYear() + Number(eve)}.`;
+  },
   when: "Dec 31 – Jan 1",
   accent: "#eab308",
   runsOn: schedule.newYear,

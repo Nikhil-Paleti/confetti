@@ -7,6 +7,8 @@ export interface Theme {
   name: string;
   /** What to wish people for it. */
   greeting: string;
+  /** A line about the day, for its sign to show on hover, tap or focus. */
+  about?(): string;
   /** Short date summary shown in the showcase calendar. */
   when: string;
   /** Accent color hex used by the showcase. */

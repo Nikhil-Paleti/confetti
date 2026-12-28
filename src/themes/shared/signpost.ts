@@ -2,6 +2,7 @@ import { prefersReducedMotion } from "./mount";
 
 export interface SignpostOptions {
   greeting: string;
+  about?: string;
   themeId: string;
   themeName: string;
   initialDismissed?: boolean;
@@ -37,7 +38,7 @@ export function createSignpost(options: SignpostOptions): {
   root: HTMLElement;
   stop: () => void;
 } {
-  const { greeting, themeId, themeName, onDismiss, onRestore } = options;
+  const { greeting, about, themeId, themeName, onDismiss, onRestore } = options;
 
   const root = document.createElement("div");
   root.className = `confetti-signpost confetti-signpost--${themeId}`;
@@ -55,9 +56,21 @@ export function createSignpost(options: SignpostOptions): {
     board.append(cap);
   }
 
-  const label = document.createElement("span");
+  const label = document.createElement(about ? "button" : "span");
   label.className = "confetti-signpost-text";
   label.textContent = greeting;
+  board.append(label);
+
+  if (about) {
+    const tip = document.createElement("span");
+    tip.className = "confetti-signpost-about";
+    tip.id = "confetti-about";
+    tip.setAttribute("role", "tooltip");
+    tip.textContent = about;
+    label.setAttribute("type", "button");
+    label.setAttribute("aria-describedby", tip.id);
+    board.append(tip);
+  }
 
   const closeBtn = document.createElement("button");
   closeBtn.type = "button";
@@ -66,7 +79,7 @@ export function createSignpost(options: SignpostOptions): {
   closeBtn.title = `Hide ${themeName}`;
   closeBtn.append(makeSvg("0 0 10 10", 9, "M2 2 L8 8 M8 2 L2 8"));
 
-  board.append(label, closeBtn);
+  board.append(closeBtn);
 
   const post = document.createElement("div");
   post.className = "confetti-signpost-post";

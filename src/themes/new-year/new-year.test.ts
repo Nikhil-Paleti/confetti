@@ -45,6 +45,20 @@ it("greets for six seconds, then stays only where the page has room", () => {
   expect(isDown()).toBe(false);
 });
 
+it.each([
+  [new Date(2026, 11, 31), "2027"],
+  [new Date(2027, 0, 1), "2027"],
+])("says on %s which year starts", (today, year) => {
+  vi.setSystemTime(today);
+  stop = mountTheme(newYear);
+  const greeting = sign().querySelector("button")!;
+  expect(greeting.textContent).toBe("Happy New Year!");
+  const line = document.getElementById(
+    greeting.getAttribute("aria-describedby")!,
+  );
+  expect(line?.textContent).toBe(`January 1, the first day of ${year}.`);
+});
+
 it("ends the greeting when the visitor scrolls", () => {
   behind = document.createElement("button");
   stop = mountTheme(newYear);

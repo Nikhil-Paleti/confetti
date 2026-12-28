@@ -24,6 +24,7 @@ export function mountTheme(theme: Theme, options?: MountOptions): () => void {
 
   const sign = createSignpost({
     greeting: theme.greeting,
+    about: theme.about?.(),
     themeId: theme.id,
     themeName: theme.name,
     initialDismissed: !active,
