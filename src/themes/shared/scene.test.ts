@@ -113,6 +113,33 @@ it("shows a hand over what can be pressed", async () => {
   expect(scene.move).toHaveBeenLastCalledWith(500, 60, 50, 60);
 });
 
+it("can name the cursor, and hears when the button is lifted", async () => {
+  scene.hand = () => "grab";
+  scene.up = vi.fn();
+  await start();
+  mouse("pointermove", 50, 60);
+  expect(document.documentElement.style.cursor).toBe("grab");
+  mouse("pointerdown", 50, 60);
+  expect(scene.up).not.toHaveBeenCalled();
+  mouse("pointerup", 50, 60);
+  expect(scene.up).toHaveBeenCalledTimes(1);
+});
+
+it("scrolls the page under a finger, but not from what it can drag", async () => {
+  const touch = (clientX: number) => {
+    const e = new Event("touchstart", { bubbles: true, cancelable: true });
+    Object.assign(e, { touches: [{ clientX, clientY: 60 }] });
+    document.body.dispatchEvent(e);
+    return e.defaultPrevented;
+  };
+  scene.holds = (x) => x < 100;
+  await start();
+  expect(touch(50)).toBe(true);
+  expect(touch(500)).toBe(false);
+  stop!();
+  expect(touch(50)).toBe(false);
+});
+
 it("is made again for a new size or for dark mode", async () => {
   await start();
   await resize(1000, 700);

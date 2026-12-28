@@ -22,9 +22,16 @@ export interface Scene {
   pose(): void;
   move?(x: number, y: number, fromX: number, fromY: number): void;
   down?(x: number, y: number): void;
+  /** The mouse button or the finger was lifted. */
+  up?(): void;
   leave?(): void;
-  /** Whether something to press is here, so it isn't the page's text. */
-  hand?(x: number, y: number): boolean;
+  /**
+   * Whether something to press is here, so it isn't the page's text. It can
+   * name the cursor to show.
+   */
+  hand?(x: number, y: number): boolean | string;
+  /** Whether a finger that starts here drags something, not the page. */
+  holds?(x: number, y: number): boolean;
 }
 
 export interface SceneOptions {
@@ -156,7 +163,8 @@ export function startScene(
       scene.move?.(x, y, at?.[0] ?? x, at?.[1] ?? y);
       at = [x, y];
       if (e.pointerType !== "mouse") return;
-      root.style.cursor = scene.hand?.(x, y) ? "pointer" : "";
+      const hand = scene.hand?.(x, y);
+      root.style.cursor = hand === true ? "pointer" : hand || "";
     };
     const onDown = (e: PointerEvent) => {
       if (!scene || e.button || isPage(e)) return;
@@ -172,9 +180,15 @@ export function startScene(
       if (!held) return;
       held = false;
       root.classList.remove("confetti-busy");
+      scene?.up?.();
       if (e.pointerType === "mouse") return;
       at = undefined;
       scene?.leave?.();
+    };
+    const onTouch = (e: TouchEvent) => {
+      const finger = e.touches[0];
+      if (!finger || e.touches.length > 1 || isPage(e)) return;
+      if (scene?.holds?.(...spot(finger)) && e.cancelable) e.preventDefault();
     };
     const onLeave = () => {
       if (held) return;
@@ -211,6 +225,9 @@ export function startScene(
       addEventListener("pointerup", onUp);
       addEventListener("pointercancel", onUp);
       root.addEventListener("pointerleave", onLeave);
+      // Only for themes with something to drag, since it can slow scrolling.
+      if (scene?.holds)
+        addEventListener("touchstart", onTouch, { passive: false });
     };
     void ready();
 
@@ -226,6 +243,7 @@ export function startScene(
       removeEventListener("pointerup", onUp);
       removeEventListener("pointercancel", onUp);
       root.removeEventListener("pointerleave", onLeave);
+      removeEventListener("touchstart", onTouch);
       root.style.removeProperty("cursor");
       root.classList.remove("confetti-busy");
       sign.classList.remove("is-drawn");
