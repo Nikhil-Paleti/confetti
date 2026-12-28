@@ -19,17 +19,22 @@ const FULL = Array.from(
  * gets brushed aside by the mouse.
  */
 function pile(layer: HTMLElement): () => void {
-  const flakes = layer.childElementCount;
+  const [air, cast] = layer.children as HTMLCollectionOf<HTMLElement>;
+  const flakes = air!.childElementCount;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let depths = FULL.map((full) => (still ? full : full * 0.12));
-  layer.insertAdjacentHTML("beforeend", characters);
   const drift = document.createElement("div");
-  layer.append(drift);
+  drift.className = "confetti-snow-pile";
+  air!.append(drift);
   // Where the pile lies. Measured here, so that the mouse needs no layout work.
   let box: DOMRect;
   const draw = () => {
-    const top = depths.map((d, i) => `${(i / 63) * 100}% ${(1 - d) * 100}%`);
+    // The snow below this line, and the characters above it.
+    const top = depths.map(
+      (d, i) => `${(i / 63) * 100}% calc(100% - ${d} * var(--pile))`,
+    );
     drift.style.clipPath = `polygon(0 100%, ${top}, 100% 100%)`;
+    cast!.style.clipPath = `polygon(0 0, ${top}, 100% 0)`;
     drift.style.setProperty("--deepest", `${Math.max(...depths)}`);
   };
   const settle = () => {
@@ -111,6 +116,7 @@ function pile(layer: HTMLElement): () => void {
 
 function start(): () => void {
   const layer = createLayer("confetti-snow");
+  layer.innerHTML = `<div class="confetti-snow-air"></div><div class="confetti-snow-cast">${characters}</div>`;
   for (let i = 0; i < innerWidth / 20; i++) {
     const flake = document.createElement("i");
     flake.style.setProperty("--x", `${Math.random() * 100}%`);
@@ -118,7 +124,7 @@ function start(): () => void {
     flake.style.setProperty("--near", `${Math.random()}`);
     // Part of the way down already, so the page opens with snow in the air.
     flake.style.setProperty("--start", `${Math.random() * -30}s`);
-    layer.append(flake);
+    layer.firstElementChild!.append(flake);
   }
   document.body.append(layer);
   const stopPile = pile(layer);

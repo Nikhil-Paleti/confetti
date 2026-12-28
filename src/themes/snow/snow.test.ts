@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { snow } from ".";
 
 const layer = () => document.querySelector(".confetti-snow")!;
-const pile = () => layer().querySelector("div")!;
+const pile = () => layer().querySelector<HTMLElement>(".confetti-snow-pile")!;
 const move = (pointerType: string, clientX: number, clientY: number) =>
   document.dispatchEvent(
     new PointerEvent("pointermove", { pointerType, clientX, clientY }),
@@ -47,8 +47,8 @@ it("piles up where flakes land", () => {
 
 it("is brushed aside by a mouse, but not by a finger", () => {
   snow.start();
-  // Of the 64 spots across. The polygon starts with a corner at 100% too.
-  const bare = () => pile().style.clipPath.match(/ 100%,/g)!.length - 1;
+  // Of the 64 spots across.
+  const bare = () => (pile().style.clipPath.match(/ 0 \*/g) ?? []).length;
   move("touch", 0, 19);
   move("mouse", 0, 0);
   expect(bare()).toBe(0);
