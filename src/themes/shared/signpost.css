@@ -247,7 +247,8 @@
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
 }
 
-/* New Year: plain wood, like the snowman's arms */
+/* Plain wood, like the snowman's arms and the drawn signs */
+.confetti-signpost--lunar-new-year,
 .confetti-signpost--new-year {
   --board-bg: #a0623a;
   --board-edge: #b97a4e;
@@ -264,17 +265,6 @@
   --post-shadow: light-dark(#78350f, #4f260c);
   --nail: #f97316;
   --tilt: -1.8deg;
-}
-
-/* Lunar New Year: lacquered crimson & antique gold finish */
-.confetti-signpost--lunar-new-year {
-  --board-bg: light-dark(#8f1818, #5c1111);
-  --board-edge: #eab308;
-  --board-ink: #fef08a;
-  --post-wood: light-dark(#9a6b14, #6e4e10);
-  --post-shadow: light-dark(#6b470c, #473208);
-  --nail: #fde047;
-  --tilt: -1.4deg;
 }
 
 /* Valentine's Day: rose vellum & crimson border finish */
