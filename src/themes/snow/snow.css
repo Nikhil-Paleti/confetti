@@ -1,6 +1,10 @@
+/* The most the snow piles up. */
+.confetti-snow,
+.confetti-signpost {
+  --pile: clamp(32px, 5vw, 56px);
+}
 /* No box of its own, so that the snow in it can blend with the page. */
 .confetti-snow {
-  --pile: clamp(32px, 5vw, 56px);
   display: contents;
   pointer-events: none;
 }
@@ -80,11 +84,33 @@
   transform-origin: center;
   animation: confetti-snow-blink 5s infinite;
 }
+/* The sign goes up and down with the snowman, who holds it. Its post reaches
+   below the snow and is cut off there. */
+.confetti-signpost.is-drawn:not(.is-dismissed) {
+  inset: auto var(--right) calc(var(--depth) * var(--pile) - var(--foot)) auto;
+  clip-path: inset(
+    -100vh -100vw
+      calc((var(--beside) - var(--depth)) * var(--pile) + var(--foot))
+  );
+  transition:
+    bottom var(--pace, 1s),
+    clip-path var(--pace, 1s);
+  transform-origin: var(--stake) calc(100% - var(--foot));
+}
+.confetti-signpost.is-drawn.wobble {
+  animation: confetti-signpost-wobble 0.65s ease-out;
+}
+.confetti-signpost canvas {
+  display: block;
+  animation: confetti-snow-show 0.5s;
+}
 @media (prefers-reduced-motion: reduce) {
   .confetti-snow i {
     display: none;
   }
-  .confetti-snow * {
+  .confetti-snow *,
+  .confetti-signpost,
+  .confetti-signpost canvas {
     transition: none !important;
     animation: none !important;
   }

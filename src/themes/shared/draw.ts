@@ -21,6 +21,20 @@ export interface Stage {
   canvas(w: number, h: number, scale?: number): Surface;
 }
 
+/** Makes a canvas this big in CSS pixels, with `scale` pixels to each. */
+export function surface(
+  el: HTMLCanvasElement,
+  w: number,
+  h: number,
+  scale: number,
+): Surface | undefined {
+  el.width = Math.max(1, Math.ceil(w * scale));
+  el.height = Math.max(1, Math.ceil(h * scale));
+  const c = el.getContext("2d");
+  c?.scale(scale, scale);
+  return c ? { el, c, w, h } : undefined;
+}
+
 export const TAU = Math.PI * 2;
 export const clamp = (v: number, lo = 0, hi = 1) =>
   v < lo ? lo : v > hi ? hi : v;

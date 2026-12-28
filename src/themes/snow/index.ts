@@ -4,6 +4,7 @@ import type { Theme } from "..";
 import { schedule } from "../schedule";
 import { createLayer } from "../shared/mount";
 import { characters } from "./characters";
+import { HAND, holdSign } from "./sign";
 import css from "./snow.css?raw";
 
 /** How deep the snow gets, 0 to 1, at 64 spots across the window: low mounds. */
@@ -12,16 +13,13 @@ const FULL = Array.from(
   (_, i) => 0.62 + 0.2 * Math.sin(i / 7 + 0.6) + 0.18 * Math.sin(i / 14 + 3.8),
 );
 
-/** Called each time the characters move with the snow or the window. */
-type OnSettle = (layer: HTMLElement) => void;
-
 /**
  * Piles the snow up along the bottom of the window. Each flake that lands
  * lifts it a little around a random spot, less the deeper it is there.
  * The four characters stand on the pile and settle into it as snow builds or
- * gets brushed aside by the mouse.
+ * gets brushed aside by the mouse. The first, the snowman, holds the sign.
  */
-function pile(layer: HTMLElement, onSettle?: OnSettle): () => void {
+function pile(layer: HTMLElement, sign: HTMLElement): () => void {
   const [air, cast] = layer.children as HTMLCollectionOf<HTMLElement>;
   const flakes = air!.childElementCount;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -44,22 +42,24 @@ function pile(layer: HTMLElement, onSettle?: OnSettle): () => void {
     draw();
     box = drift.getBoundingClientRect();
     const width = box.width || 1;
-    for (const who of layer.querySelectorAll("b")) {
-      const spot = (part: number) =>
-        Math.max(
-          0,
-          Math.min(
-            63,
-            Math.round(
-              ((who.offsetLeft + part * who.offsetWidth) / width) * 63,
-            ),
-          ),
-        );
+    // Which of the 64 spots is this far along a character, 0 to 1.
+    const spot = (who: HTMLElement, part: number) => {
+      const x = who.offsetLeft + part * who.offsetWidth;
+      return Math.max(0, Math.min(63, Math.round((x / width) * 63)));
+    };
+    const animals = layer.querySelectorAll("b");
+    for (const who of animals) {
       // The lowest snow under its feet, so none hangs over a cleared spot.
-      const under = depths.slice(spot(0.25), spot(0.75) + 1);
+      const under = depths.slice(spot(who, 0.25), spot(who, 0.75) + 1);
       who.style.setProperty("--depth", `${Math.min(...under)}`);
     }
-    onSettle?.(layer);
+    // The sign goes up and down with the snowman, and its post ends in the
+    // snow beside him.
+    const snowman = animals[0]!;
+    const depth = snowman.style.getPropertyValue("--depth");
+    sign.style.setProperty("--depth", depth);
+    sign.style.setProperty("--beside", `${depths[spot(snowman, HAND)]}`);
+    sign.style.setProperty("--pace", layer.style.getPropertyValue("--pace"));
   };
   settle();
 
@@ -119,7 +119,7 @@ function pile(layer: HTMLElement, onSettle?: OnSettle): () => void {
 }
 
 /** Starts the snow, for this theme and those that add to it. */
-export function startSnow(onSettle?: OnSettle): () => void {
+export function startSnow(sign: HTMLElement): () => void {
   const layer = createLayer("confetti-snow");
   layer.innerHTML = `<div class="confetti-snow-air"></div><div class="confetti-snow-cast">${characters}</div>`;
   for (let i = 0; i < innerWidth / 20; i++) {
@@ -132,10 +132,12 @@ export function startSnow(onSettle?: OnSettle): () => void {
     layer.firstElementChild!.append(flake);
   }
   document.body.append(layer);
-  const stopPile = pile(layer, onSettle);
+  const stopPile = pile(layer, sign);
+  const stopSign = holdSign(layer, sign);
 
   return () => {
     stopPile();
+    stopSign();
     layer.remove();
   };
 }
@@ -148,5 +150,5 @@ export const snow: Theme = {
   accent: "#38bdf8",
   runsOn: schedule.snow,
   css,
-  start: () => startSnow(),
+  start: startSnow,
 };

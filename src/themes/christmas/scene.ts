@@ -1,7 +1,7 @@
 // Christmas. A real fir stands in the corner, bough by bough. Snow settles on
 // it. A click anywhere throws a glass ornament onto the tree; brushing the tree
 // shakes the snow off. The twelfth ornament lights the star.
-import { makeBoard } from "../shared/board";
+import { makeBoard, snowCap } from "../shared/board";
 import {
   TAU,
   clamp,
@@ -535,31 +535,7 @@ export function tree(S: Stage): Scene {
     tilt: -2,
     foot: pile(sx + 81) - 2,
   });
-  // A cap of snow along the top of the board.
-  const cap = S.canvas(sign.w + 8, 16);
-  {
-    const c = cap.c;
-    const q = seeded(5);
-    c.fillStyle = shade(
-      c.createLinearGradient(0, 0, 0, 12),
-      [0, dark ? "#e6eef8" : "#ffffff"],
-      [1, dark ? "#a9bdd6" : "#c3d5e6"],
-    );
-    c.beginPath();
-    c.moveTo(2, 11);
-    for (let x = 2; x <= sign.w - 14; x += 3)
-      c.lineTo(
-        x,
-        6.5 -
-          3.6 *
-            Math.sin(clamp((x - 2) / 14) * 1.57) *
-            (0.75 + 0.35 * noise(x * 0.06, 3)),
-      );
-    c.quadraticCurveTo(sign.w - 10, 8, sign.w - 12, 11);
-    for (let x = sign.w - 14; x > 2; x -= 9)
-      c.quadraticCurveTo(x - 4.5, 12 + q() * 2.6, x - 9, 10.6);
-    c.fill();
-  }
+  const cap = snowCap(S, sign.w);
 
   const inTree = (x: number, y: number) =>
     y > top && y < base && Math.abs(x - tx) < half * (0.12 + (y - top) / th);
@@ -769,9 +745,7 @@ export function tree(S: Stage): Scene {
           u * 5,
         );
       }
-      sign.draw(c, (c, w, h) =>
-        c.drawImage(cap.el, -w / 2, -h / 2 - 8, cap.w, cap.h),
-      );
+      sign.draw(c, cap);
     },
   };
 }

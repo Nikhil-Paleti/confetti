@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { fakeCanvas } from "../shared/fake-canvas";
 import { snow, startSnow } from ".";
 
+let sign: HTMLElement;
 const layer = () => document.querySelector(".confetti-snow")!;
 const pile = () => layer().querySelector<HTMLElement>(".confetti-snow-pile")!;
 const move = (pointerType: string, clientX: number, clientY: number) =>
@@ -9,6 +11,8 @@ const move = (pointerType: string, clientX: number, clientY: number) =>
   );
 
 beforeEach(() => {
+  fakeCanvas();
+  sign = document.createElement("div");
   vi.useFakeTimers();
   // jsdom lays nothing out: every element gets this box, and the page is empty
   // wherever a character stands.
@@ -23,13 +27,13 @@ afterEach(() => {
 });
 
 it("falls, hidden from screen readers", () => {
-  startSnow();
+  startSnow(sign);
   expect(layer().querySelectorAll("i").length).toBeGreaterThan(0);
   expect(layer().getAttribute("aria-hidden")).toBe("true");
 });
 
 it("piles up where flakes land", () => {
-  startSnow();
+  startSnow(sign);
   const before = pile().style.clipPath;
   const land = (animationName: string) =>
     layer()
@@ -46,7 +50,7 @@ it("piles up where flakes land", () => {
 });
 
 it("is brushed aside by a mouse, but not by a finger", () => {
-  startSnow();
+  startSnow(sign);
   // Of the 64 spots across.
   const bare = () => (pile().style.clipPath.match(/ 0 \*/g) ?? []).length;
   move("touch", 0, 19);
@@ -61,14 +65,14 @@ it("is brushed aside by a mouse, but not by a finger", () => {
 
 it("stays as it is for visitors who ask for less motion", () => {
   vi.stubGlobal("matchMedia", () => ({ matches: true }));
-  startSnow();
+  startSnow(sign);
   const before = pile().style.clipPath;
   move("mouse", 0, 19);
   expect(pile().style.clipPath).toBe(before);
 });
 
 it("has four characters that stay visible and settle onto brushed snow", () => {
-  startSnow();
+  startSnow(sign);
   const characters = [...layer().querySelectorAll("b")];
   expect(characters).toHaveLength(4);
   const initialDepth = Number(characters[0]!.style.getPropertyValue("--depth"));
@@ -81,18 +85,43 @@ it("has four characters that stay visible and settle onto brushed snow", () => {
   expect(layer().querySelectorAll(".down")).toHaveLength(0);
 });
 
-it("tells a theme built on it when its characters move", () => {
-  const onSettle = vi.fn();
-  const stop = startSnow(onSettle);
-  expect(onSettle).toHaveBeenCalledTimes(1);
-  expect(onSettle).toHaveBeenLastCalledWith(layer());
+it("moves the sign with the snowman, until it stops", () => {
+  const stop = startSnow(sign);
+  const depth = () => sign.style.getPropertyValue("--depth");
+  const snowman = layer().querySelector("b")!;
+  expect(Number(depth())).toBeGreaterThan(0);
+  expect(depth()).toBe(snowman.style.getPropertyValue("--depth"));
   move("mouse", 0, 19);
+  move("mouse", 100, 19);
   vi.advanceTimersByTime(100);
-  expect(onSettle).toHaveBeenCalledTimes(2);
+  expect(depth()).toBe("0");
+  sign.style.setProperty("--depth", "1");
   move("mouse", 0, 19);
   stop();
   vi.advanceTimersByTime(100);
-  expect(onSettle).toHaveBeenCalledTimes(2);
+  expect(depth()).toBe("1");
+});
+
+it("draws the sign, and takes it down again", async () => {
+  sign.innerHTML = "<div>Happy holidays!</div>";
+  const stop = startSnow(sign);
+  // Not before its font is there.
+  expect(sign.style.visibility).toBe("hidden");
+  await vi.advanceTimersByTimeAsync(0);
+  expect(sign.style.visibility).toBe("");
+  expect(sign.classList.contains("is-drawn")).toBe(true);
+  expect(sign.querySelector("canvas")!.ariaHidden).toBe("true");
+  expect(sign.textContent).toBe("Happy holidays!");
+  stop();
+  expect(sign.classList.contains("is-drawn")).toBe(false);
+  expect(sign.querySelector("canvas")).toBeNull();
+});
+
+it("leaves the sign alone when stopped before its font is there", async () => {
+  startSnow(sign)();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(sign.style.visibility).toBe("");
+  expect(sign.classList.contains("is-drawn")).toBe(false);
 });
 
 // Each year from the Monday of Thanksgiving's week through January 10.
