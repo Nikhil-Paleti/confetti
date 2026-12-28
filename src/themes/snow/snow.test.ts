@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { snow } from ".";
+import { snow, startSnow } from ".";
 
 const layer = () => document.querySelector(".confetti-snow")!;
 const pile = () => layer().querySelector("div")!;
@@ -23,13 +23,13 @@ afterEach(() => {
 });
 
 it("falls, hidden from screen readers", () => {
-  snow.start();
+  startSnow();
   expect(layer().querySelectorAll("i").length).toBeGreaterThan(0);
   expect(layer().getAttribute("aria-hidden")).toBe("true");
 });
 
 it("piles up where flakes land", () => {
-  snow.start();
+  startSnow();
   const before = pile().style.clipPath;
   const land = (animationName: string) =>
     layer()
@@ -46,7 +46,7 @@ it("piles up where flakes land", () => {
 });
 
 it("is brushed aside by a mouse, but not by a finger", () => {
-  snow.start();
+  startSnow();
   // Of the 64 spots across. The polygon starts with a corner at 100% too.
   const bare = () => pile().style.clipPath.match(/ 100%,/g)!.length - 1;
   move("touch", 0, 19);
@@ -61,14 +61,14 @@ it("is brushed aside by a mouse, but not by a finger", () => {
 
 it("stays as it is for visitors who ask for less motion", () => {
   vi.stubGlobal("matchMedia", () => ({ matches: true }));
-  snow.start();
+  startSnow();
   const before = pile().style.clipPath;
   move("mouse", 0, 19);
   expect(pile().style.clipPath).toBe(before);
 });
 
 it("has four characters that stay visible and settle onto brushed snow", () => {
-  snow.start();
+  startSnow();
   const characters = [...layer().querySelectorAll("b")];
   expect(characters).toHaveLength(4);
   const initialDepth = Number(characters[0]!.style.getPropertyValue("--depth"));
@@ -79,6 +79,20 @@ it("has four characters that stay visible and settle onto brushed snow", () => {
   vi.advanceTimersByTime(100);
   expect(Number(characters[0]!.style.getPropertyValue("--depth"))).toBe(0);
   expect(layer().querySelectorAll(".down")).toHaveLength(0);
+});
+
+it("tells a theme built on it when its characters move", () => {
+  const onSettle = vi.fn();
+  const stop = startSnow(onSettle);
+  expect(onSettle).toHaveBeenCalledTimes(1);
+  expect(onSettle).toHaveBeenLastCalledWith(layer());
+  move("mouse", 0, 19);
+  vi.advanceTimersByTime(100);
+  expect(onSettle).toHaveBeenCalledTimes(2);
+  move("mouse", 0, 19);
+  stop();
+  vi.advanceTimersByTime(100);
+  expect(onSettle).toHaveBeenCalledTimes(2);
 });
 
 // Each year from the Monday of Thanksgiving's week through January 10.

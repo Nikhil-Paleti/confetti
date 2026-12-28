@@ -15,8 +15,11 @@ export interface Theme {
   runsOn(day: Date): boolean;
   /** Its styles. */
   css: string;
-  /** Puts it on the page; returns a cleanup function that removes it. */
-  start(): (() => void) | void;
+  /**
+   * Puts it on the page, whose signpost it may move; returns a cleanup
+   * function that removes it.
+   */
+  start(sign: HTMLElement): (() => void) | void;
 }
 
 export interface ThemeEntry {

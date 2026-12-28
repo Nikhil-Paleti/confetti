@@ -29,11 +29,14 @@ function makeSvg(viewBox: string, size: number, pathD: string): SVGSVGElement {
 }
 
 /**
- * Plants a small wooden greeting signpost along the bottom floor edge of the
- * viewport with a subtle close button and a quiet floor tab to restore the
- * celebration. Brushing the mouse past the signpost gives it a gentle wobble.
+ * Makes a small wooden greeting signpost for the bottom floor edge of the
+ * viewport, with a subtle close button and a quiet floor tab to restore the
+ * celebration. The caller puts it on the page. Brushing the mouse past the signpost gives it a gentle wobble.
  */
-export function mountSignpost(options: SignpostOptions): () => void {
+export function createSignpost(options: SignpostOptions): {
+  root: HTMLElement;
+  stop: () => void;
+} {
   const { greeting, themeId, themeName, onDismiss, onRestore } = options;
 
   const root = document.createElement("div");
@@ -87,7 +90,6 @@ export function mountSignpost(options: SignpostOptions): () => void {
     restoreBtn.hidden = !dismissed;
   };
   sync();
-  document.body.append(root);
 
   const stopBubble = (e: Event) => e.stopPropagation();
   closeBtn.addEventListener("pointerdown", stopBubble);
@@ -142,9 +144,10 @@ export function mountSignpost(options: SignpostOptions): () => void {
 
   addEventListener("pointermove", onMove, { passive: true });
 
-  return () => {
+  const stop = () => {
     if (wobbleTimer !== undefined) clearTimeout(wobbleTimer);
     removeEventListener("pointermove", onMove);
     root.remove();
   };
+  return { root, stop };
 }

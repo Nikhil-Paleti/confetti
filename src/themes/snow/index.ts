@@ -12,13 +12,16 @@ const FULL = Array.from(
   (_, i) => 0.62 + 0.2 * Math.sin(i / 7 + 0.6) + 0.18 * Math.sin(i / 14 + 3.8),
 );
 
+/** Called each time the characters move with the snow or the window. */
+type OnSettle = (layer: HTMLElement) => void;
+
 /**
  * Piles the snow up along the bottom of the window. Each flake that lands
  * lifts it a little around a random spot, less the deeper it is there.
  * The four characters stand on the pile and settle into it as snow builds or
  * gets brushed aside by the mouse.
  */
-function pile(layer: HTMLElement): () => void {
+function pile(layer: HTMLElement, onSettle?: OnSettle): () => void {
   const flakes = layer.childElementCount;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let depths = FULL.map((full) => (still ? full : full * 0.12));
@@ -51,6 +54,7 @@ function pile(layer: HTMLElement): () => void {
       const under = depths.slice(spot(0.25), spot(0.75) + 1);
       who.style.setProperty("--depth", `${Math.min(...under)}`);
     }
+    onSettle?.(layer);
   };
   settle();
 
@@ -109,7 +113,8 @@ function pile(layer: HTMLElement): () => void {
   };
 }
 
-function start(): () => void {
+/** Starts the snow, for this theme and those that add to it. */
+export function startSnow(onSettle?: OnSettle): () => void {
   const layer = createLayer("confetti-snow");
   for (let i = 0; i < innerWidth / 20; i++) {
     const flake = document.createElement("i");
@@ -121,7 +126,7 @@ function start(): () => void {
     layer.append(flake);
   }
   document.body.append(layer);
-  const stopPile = pile(layer);
+  const stopPile = pile(layer, onSettle);
 
   return () => {
     stopPile();
@@ -137,5 +142,5 @@ export const snow: Theme = {
   accent: "#38bdf8",
   runsOn: schedule.snow,
   css,
-  start,
+  start: () => startSnow(),
 };
