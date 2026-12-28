@@ -4,7 +4,6 @@ import { makeBoard } from "../shared/board";
 import {
   TAU,
   clamp,
-  fbm,
   lerp,
   seeded,
   smooth,
@@ -12,6 +11,7 @@ import {
   type Stage,
 } from "../shared/draw";
 import type { Scene } from "../shared/scene";
+import { smoke } from "../shared/smoke";
 import { drawBat } from "./bat";
 
 /** Speeds are in pixels a step. */
@@ -75,26 +75,6 @@ const DARK: readonly RGB[] = [
   [82, 90, 128],
 ];
 
-/** One curl of smoke, drawn once and stamped for many puffs. */
-function smoke(S: Stage, color: RGB, seed: number): HTMLCanvasElement {
-  const N = 160;
-  const { el, c } = S.canvas(N, N, 1);
-  const image = c.createImageData(N, N);
-  for (let i = 0; i < N * N; i++) {
-    const x = (i % N) / N;
-    const y = Math.floor(i / N) / N;
-    // Noise that is bent by more noise curls like smoke
-    const a = fbm(x * 3 + seed, y * 3, 3);
-    const b = fbm(x * 3, y * 3 + seed + 9, 3);
-    const f = fbm(x * 3.2 + a * 2.6 + seed, y * 3.2 + b * 2.6, 4);
-    const edge = smooth(1, 0.15, Math.hypot(x - 0.5, y - 0.5) * 2);
-    image.data.set(color, i * 4);
-    image.data[i * 4 + 3] = 255 * edge * smooth(0.28, 0.72, f);
-  }
-  c.putImageData(image, 0, 0);
-  return el;
-}
-
 export function bats(S: Stage): Scene {
   const { W, H, dark, phone } = S;
   const r = seeded(1031);
@@ -154,8 +134,8 @@ export function bats(S: Stage): Scene {
     bat(right, 0.91, 0.38, -0.5, 0.45, 29, -0.4),
   ];
 
-  const looks = [0, 1, 2, 3].map((n) =>
-    smoke(S, (dark ? DARK : LIGHT)[n % 2]!, n * 17 + 3),
+  const looks = [0, 1, 2, 3].map(
+    (n) => smoke(S, n * 17 + 3, (dark ? DARK : LIGHT)[n % 2]!)[0]!,
   );
   const big = phone ? 0.72 : 1;
   const start = (p: Puff) => {
