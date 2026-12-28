@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
 # Node and npm for ./dev.sh. Nothing is installed on your machine.
-FROM node:22-slim
+# The full image, since mica installs from GitHub and that needs git.
+FROM node:22
 
 # Runs as you, so the files it writes into the repo are yours.
 ARG UID=1000
