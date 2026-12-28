@@ -14,6 +14,7 @@ export function fakeCanvas(): void {
     getImageData: (_x: number, _y: number, w: number, h: number) =>
       pixels(w, h),
     measureText: (text: string) => ({ width: text.length * 8 }),
+    getTransform: () => ({ a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }),
     isPointInPath: () => false,
   };
   for (const kind of ["Linear", "Radial", "Conic"])
