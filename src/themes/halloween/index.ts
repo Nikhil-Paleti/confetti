@@ -2,7 +2,7 @@ import type { Theme } from "..";
 import { schedule } from "../schedule";
 import baseCss from "../shared/base.css?raw";
 import { startScene } from "../shared/scene";
-import { pumpkin } from "./scene";
+import { bats } from "./scene";
 
 export const halloween: Theme = {
   id: "halloween",
@@ -12,5 +12,5 @@ export const halloween: Theme = {
   accent: "#f97316",
   runsOn: schedule.halloween,
   css: baseCss,
-  start: startScene(pumpkin, { grab: true }),
+  start: startScene(bats),
 };
