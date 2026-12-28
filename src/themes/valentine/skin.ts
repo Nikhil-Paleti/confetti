@@ -95,23 +95,25 @@ export function outline(c: CanvasRenderingContext2D, size: number): void {
 
 /** How far inside the outline a spot is, and below 0 outside it. */
 function depth(x: number, y: number): number {
-  let near = 9;
+  let near = 99;
   let odd = false;
   let [ax, ay] = OUTLINE.at(-1)!;
   for (const [bx, by] of OUTLINE) {
     const ex = bx - ax;
     const ey = by - ay;
     const t = clamp(((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey || 1));
-    near = Math.min(near, Math.hypot(x - ax - ex * t, y - ay - ey * t));
+    near = Math.min(near, (x - ax - ex * t) ** 2 + (y - ay - ey * t) ** 2);
     if (ay > y !== by > y && x < (ex * (y - ay)) / ey + ax) odd = !odd;
     [ax, ay] = [bx, by];
   }
-  return odd ? near : -near;
+  return Math.sqrt(near) * (odd ? 1 : -1);
 }
 
 /** Pixels across a picture of a heart, and how much of a heart they show. */
 const N = 208;
 const SMALL = 60;
+/** Enough for the largest one on a phone. */
+const MIDDLE = 120;
 const SIDE = 1.09;
 const CELL = (2 * SIDE) / N;
 
@@ -215,8 +217,10 @@ export interface Brush {
   /** Stamps a heart that is `size` from its middle to each side. */
   heart(c: CanvasRenderingContext2D, look: Look, size: number): void;
   shadow(c: CanvasRenderingContext2D, look: Look, size: number): void;
-  /** Paints some more of them ahead of time. Call it after each frame. */
+  /** Call it after each frame. */
   rest(): void;
+  /** Paints each one before it is shown, for a picture that stands still. */
+  wait(): void;
 }
 
 export function makeBrush(stage: Stage): Brush {
@@ -251,14 +255,16 @@ export function makeBrush(stage: Stage): Brush {
     return el;
   };
 
-  // They take a while to paint, so each frame gets one or a few small ones.
+  // They take a while to paint, so each frame paints one or a few small ones,
+  // and the first frame only what it can't do without.
   const kept = new Map<number, HTMLCanvasElement>();
   const PER_FRAME = 8;
-  let left = Infinity;
+  let left = 0;
+  let still = false;
   const key = (skin: number, turn: number, small: boolean) =>
     (skin * TURNS + turn) * 2 + +small;
   const add = (skin: number, turn: number, small: boolean) => {
-    const el = paint(skin, turn, small ? SMALL : N);
+    const el = paint(skin, turn, small ? SMALL : stage.phone ? MIDDLE : N);
     kept.set(key(skin, turn, small), el);
     left -= small ? 1 : PER_FRAME;
     return el;
@@ -268,7 +274,7 @@ export function makeBrush(stage: Stage): Brush {
     const at = ((turn % TURNS) + TURNS) % TURNS;
     const mine = kept.get(key(skin, at, small));
     if (mine) return mine;
-    if (left <= 0)
+    if (left <= 0 && !still)
       for (let d = 1; d <= TURNS / 2; d++)
         for (const t of [at + d, at - d + TURNS]) {
           const near = kept.get(key(skin, t % TURNS, small));
@@ -276,19 +282,11 @@ export function makeBrush(stage: Stage): Brush {
         }
     return add(skin, at, small);
   };
-  // The upright ones first, since most hearts are.
-  const ahead: [skin: number, turn: number, small: boolean][] = [];
-  for (let d = 0; d <= TURNS / 2; d++)
-    for (const small of [false, true])
-      for (const skin of SKINS.keys())
-        for (const turn of new Set([d, (TURNS - d) % TURNS]))
-          ahead.push([skin, turn, small]);
-
-  const shadow = stage.canvas(96, 96, 1);
-  const image = shadow.c.createImageData(96, 96);
-  for (let j = 0, o = 0; j < 96; j++)
-    for (let i = 0; i < 96; i++, o += 4) {
-      const d = depth((i / 48 - 1) * 1.5, (j / 48 - 1) * 1.5);
+  const shadow = stage.canvas(48, 48, 1);
+  const image = shadow.c.createImageData(48, 48);
+  for (let j = 0, o = 0; j < 48; j++)
+    for (let i = 0; i < 48; i++, o += 4) {
+      const d = depth((i / 24 - 1) * 1.5, (j / 24 - 1) * 1.5);
       image.data.set(dark ? [0, 0, 0] : [120, 14, 50], o);
       image.data[o + 3] = 255 * smooth(-0.42, 0.42, d) * (dark ? 0.5 : 0.24);
     }
@@ -333,11 +331,10 @@ export function makeBrush(stage: Stage): Brush {
       place(c, under, () => c.drawImage(shadow.el, -r, -r, r * 2, r * 2));
     },
     rest() {
-      while (left > 0 && ahead.length) {
-        const [skin, turn, small] = ahead.shift()!;
-        if (!kept.has(key(skin, turn, small))) add(skin, turn, small);
-      }
       left = PER_FRAME;
+    },
+    wait() {
+      still = true;
     },
   };
 }
