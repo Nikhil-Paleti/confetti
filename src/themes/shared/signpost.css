@@ -251,6 +251,7 @@
 .confetti-signpost--holi,
 .confetti-signpost--lunar-new-year,
 .confetti-signpost--new-year,
+.confetti-signpost--spring,
 .confetti-signpost--valentine {
   --board-bg: #a0623a;
   --board-edge: #b97a4e;
@@ -267,17 +268,6 @@
   --post-shadow: light-dark(#78350f, #4f260c);
   --nail: #f97316;
   --tilt: -1.8deg;
-}
-
-/* Spring & Cherry Blossoms: pale cherrywood & sakura pink finish */
-.confetti-signpost--spring {
-  --board-bg: light-dark(#fff5f8, #271a22);
-  --board-edge: #f472b6;
-  --board-ink: light-dark(#701a45, #fbcfe8);
-  --post-wood: light-dark(#a1626d, #6e454e);
-  --post-shadow: light-dark(#74414a, #4b2d34);
-  --nail: #f9a8d4;
-  --tilt: -1.6deg;
 }
 
 /* Fourth of July: deep navy wood, crimson trim & brass nails */
