@@ -1,5 +1,5 @@
 import type { Theme } from "..";
-import { mountSignpost } from "./signpost";
+import { createSignpost } from "./signpost";
 import signpostCss from "./signpost.css?raw";
 
 export interface MountOptions {
@@ -20,9 +20,9 @@ export function mountTheme(theme: Theme, options?: MountOptions): () => void {
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
 
   let active = !options?.startDismissed;
-  let stopTheme: (() => void) | void = active ? theme.start() : undefined;
+  let stopTheme: (() => void) | void;
 
-  const stopSignpost = mountSignpost({
+  const sign = createSignpost({
     greeting: theme.greeting,
     themeId: theme.id,
     themeName: theme.name,
@@ -37,16 +37,18 @@ export function mountTheme(theme: Theme, options?: MountOptions): () => void {
     onRestore: () => {
       if (active) return;
       active = true;
-      stopTheme = theme.start();
+      stopTheme = theme.start(sign.root);
       options?.onToggle?.(true);
     },
   });
+  if (active) stopTheme = theme.start(sign.root);
+  document.body.append(sign.root);
 
   let stopped = false;
   return () => {
     if (stopped) return;
     stopped = true;
-    stopSignpost();
+    sign.stop();
     stopTheme?.();
     stopTheme = undefined;
     document.adoptedStyleSheets = document.adoptedStyleSheets.filter(
