@@ -172,6 +172,55 @@
   clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%);
 }
 
+/* A drawn theme paints its own signpost. This one keeps the greeting, for
+   screen readers, and the button, which goes over the drawn one. */
+.confetti-signpost.is-drawn {
+  inset: auto auto 0 0;
+  animation: none;
+}
+
+.is-drawn .confetti-signpost-board {
+  display: block;
+  position: static;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  pointer-events: none;
+}
+
+.is-drawn .confetti-signpost-board::before,
+.is-drawn .confetti-signpost-board::after,
+.is-drawn .confetti-signpost-post,
+.is-drawn .confetti-signpost-close svg {
+  display: none;
+}
+
+.is-drawn .confetti-signpost-text {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.is-drawn .confetti-signpost-close,
+.is-drawn .confetti-signpost-close:hover {
+  top: auto;
+  right: auto;
+  bottom: var(--close-y);
+  left: var(--close-x);
+  width: 22px;
+  height: 22px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  opacity: 1;
+  transform: translate(-50%, 50%);
+}
+
 /* Snow season: tucked cleanly beside the Penguin with a soft snowcap on top */
 .confetti-signpost--snow {
   --post-right: calc(clamp(12px, 3vw, 56px) + clamp(118px, 16vw, 164px));

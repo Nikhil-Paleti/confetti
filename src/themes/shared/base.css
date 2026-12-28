@@ -9,10 +9,28 @@
   animation: confetti-fade-in 0.55s ease-out;
 }
 
+/* A drawn scene stands on the bottom of the window, and reaches above it. */
+.confetti-scene {
+  top: auto;
+}
+.confetti-busy {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 .confetti-blend {
   mix-blend-mode: multiply;
 }
-[data-theme="dark"] .confetti-blend {
+[data-theme="dark"] /* A drawn scene stands on the bottom of the window, and reaches above it. */
+.confetti-scene {
+  top: auto;
+}
+.confetti-busy {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.confetti-blend {
   mix-blend-mode: screen;
 }
 @media (prefers-color-scheme: dark) {
