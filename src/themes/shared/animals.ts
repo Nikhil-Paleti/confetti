@@ -39,6 +39,21 @@ export const bear: Animal = {
   <path d="M20.5 45.5h23M41.5 46v11.5" stroke="#119d58" stroke-width="9" stroke-linecap="round"/>`,
 };
 
+export const bunny: Animal = {
+  box: "0 -14 64 86",
+  art: `
+  <path d="M23 16 20-5M41 16l3-21" stroke="#ffb3c9" stroke-width="12" stroke-linecap="round"/>
+  <path d="M22.5 12 20.3-4M41.5 12l2.2-16" stroke="#ff7ba3" stroke-width="4.6" stroke-linecap="round"/>
+  <path fill="#ffb3c9" d="M32 38c14 0 21 13 21 34H11c0-21 7-34 21-34z"/>
+  <path fill="#fff" d="M32 52c7 0 10 8 10 20H22c0-12 3-20 10-20z"/>
+  <rect fill="#ffb3c9" x="10" y="9" width="44" height="35" rx="17"/>
+  <ellipse fill="#fff" cx="32" cy="34" rx="9" ry="6.5"/>
+  <path d="M17 33.5h0M47 33.5h0" stroke="#ff7ba3" stroke-width="6" stroke-linecap="round"/>
+  <path class="eyes" d="M22 26h0M42 26h0" stroke="#1d2433" stroke-width="4.6" stroke-linecap="round"/>
+  <path fill="#e23d74" d="M29.8 30h4.4q1.6 0 .7 1.3l-2 2.3q-.9.9-1.8 0l-2-2.3q-.9-1.3.7-1.3z"/>
+  <path d="M20.5 46h23M22.5 46.5v11.5" stroke="#ffb800" stroke-width="9" stroke-linecap="round"/>`,
+};
+
 /** Draws one, with what is behind it and in front of it, such as its arms. */
 export function draw({ box, art }: Animal, behind = "", front = ""): string {
   return `<svg viewBox="${box}" fill="none">${behind}${art}${front}</svg>`;

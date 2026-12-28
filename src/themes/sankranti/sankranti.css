@@ -1,0 +1,52 @@
+/* The fox and the bear stand on the left, the bunny and the penguin on the
+   right. The kites fly behind them. */
+.confetti-cast,
+.confetti-signpost {
+  --board: 154px;
+  --right: max(16px, clamp(12px, 3vw, 56px) - 6px);
+}
+.confetti-cast .fox {
+  left: clamp(12px, 3vw, 56px);
+}
+.confetti-cast .bear {
+  left: calc(clamp(12px, 3vw, 56px) + var(--who) + clamp(6px, 1.4vw, 18px));
+}
+.confetti-cast .bunny {
+  right: calc(var(--right) + var(--board) + clamp(4px, 1.2vw, 16px));
+}
+.confetti-cast .penguin {
+  right: calc(var(--right) + (var(--board) - var(--who)) / 2);
+}
+.confetti-cast .bear .eyes {
+  animation-delay: -1.7s;
+}
+.confetti-cast .bunny .eyes {
+  animation-delay: -3.1s;
+}
+.confetti-canvas {
+  z-index: 2147483645;
+}
+
+/* The penguin holds the sign over its head. The stick is behind its flipper. */
+.confetti-signpost:not(.is-dismissed) {
+  --post-right: var(--right);
+  --lift: calc(0.89 * var(--who) + 9px);
+  --stick: calc((var(--board) + var(--who)) / 2 - 0.105 * var(--who));
+  z-index: 2147483646;
+}
+.confetti-signpost .confetti-signpost-board {
+  box-sizing: border-box;
+  justify-content: center;
+  width: var(--board);
+  padding-inline: 0;
+}
+@media (max-width: 350px) {
+  .confetti-cast,
+  .confetti-signpost {
+    --who: 42px;
+    --board: 138px;
+  }
+  .confetti-signpost .confetti-signpost-board {
+    font-size: 13px;
+  }
+}

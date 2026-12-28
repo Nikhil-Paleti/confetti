@@ -172,24 +172,17 @@
   clip-path: polygon(0 0, 100% 0, 86% 100%, 14% 100%);
 }
 
-/* Snow season and New Year: plain wood, like the snowman's arms */
+/* Snow season, New Year and Makar Sankranti / Pongal: plain wood */
 .confetti-signpost--snow,
-.confetti-signpost--new-year {
+.confetti-signpost--new-year,
+.confetti-signpost--sankranti {
   --board-bg: #a0623a;
   --board-edge: #b97a4e;
   --board-ink: #fff;
   --post-wood: #8a5230;
 }
-
-/* Makar Sankranti / Pongal: warm terracotta-parchment & marigold finish */
 .confetti-signpost--sankranti {
-  --board-bg: light-dark(#fff3e6, #2d1a10);
-  --board-edge: #f97316;
-  --board-ink: light-dark(#7c2d12, #fed7aa);
-  --post-wood: light-dark(#b45309, #7c3f18);
-  --post-shadow: light-dark(#78350f, #4f260c);
-  --nail: #f97316;
-  --tilt: -1.8deg;
+  --tilt: 0deg;
 }
 
 /* Lunar New Year: lacquered crimson & antique gold finish */
