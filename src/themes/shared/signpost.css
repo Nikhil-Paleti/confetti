@@ -248,6 +248,7 @@
 }
 
 /* Plain wood, like the snowman's arms and the drawn signs */
+.confetti-signpost--halloween,
 .confetti-signpost--holi,
 .confetti-signpost--july-fourth,
 .confetti-signpost--lunar-new-year,
@@ -269,17 +270,6 @@
   --post-shadow: light-dark(#78350f, #4f260c);
   --nail: #f97316;
   --tilt: -1.8deg;
-}
-
-/* Halloween: crooked weathered charcoal-slate & pumpkin orange finish */
-.confetti-signpost--halloween {
-  --board-bg: light-dark(#27212e, #1d1824);
-  --board-edge: #f97316;
-  --board-ink: #fed7aa;
-  --post-wood: light-dark(#52475a, #3e3546);
-  --post-shadow: light-dark(#332a39, #26202c);
-  --nail: #fb923c;
-  --tilt: 2.8deg;
 }
 
 /* Diwali: royal maroon & antique brass finish */
