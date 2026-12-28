@@ -249,6 +249,7 @@
 
 /* Plain wood, like the snowman's arms and the drawn signs */
 .confetti-signpost--holi,
+.confetti-signpost--july-fourth,
 .confetti-signpost--lunar-new-year,
 .confetti-signpost--new-year,
 .confetti-signpost--spring,
@@ -268,17 +269,6 @@
   --post-shadow: light-dark(#78350f, #4f260c);
   --nail: #f97316;
   --tilt: -1.8deg;
-}
-
-/* Fourth of July: deep navy wood, crimson trim & brass nails */
-.confetti-signpost--july-fourth {
-  --board-bg: light-dark(#172554, #141e42);
-  --board-edge: #dc2626;
-  --board-ink: #fef9c3;
-  --post-wood: light-dark(#78502a, #5c422c);
-  --post-shadow: light-dark(#4e3319, #3b291a);
-  --nail: #fbbf24;
-  --tilt: -1.5deg;
 }
 
 /* Halloween: crooked weathered charcoal-slate & pumpkin orange finish */
