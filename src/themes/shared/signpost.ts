@@ -49,13 +49,6 @@ export function createSignpost(options: SignpostOptions): {
   const board = document.createElement("div");
   board.className = "confetti-signpost-board";
 
-  if (themeId === "snow") {
-    const cap = document.createElement("span");
-    cap.className = "confetti-signpost-cap";
-    cap.setAttribute("aria-hidden", "true");
-    board.append(cap);
-  }
-
   const label = document.createElement("span");
   label.className = "confetti-signpost-text";
   label.textContent = greeting;

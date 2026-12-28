@@ -1,4 +1,4 @@
-// Fireworks over the snow and its four animals. The snowman holds the greeting.
+// Fireworks over the snow.
 import type { Theme } from "..";
 import { schedule } from "../schedule";
 import baseCss from "../shared/base.css?raw";
@@ -32,12 +32,7 @@ function start(sign: HTMLElement): () => void {
     intervalMs: 2600,
   });
   document.body.append(fw.canvas);
-  const stopSnow = startSnow((layer) => {
-    // The sign goes up and down with the snowman, the first of the four.
-    const depth = layer.querySelector("b")!.style.getPropertyValue("--depth");
-    sign.style.setProperty("--depth", depth);
-    sign.style.setProperty("--pace", layer.style.getPropertyValue("--pace"));
-  });
+  const stopSnow = startSnow(sign);
   return () => {
     fw.stop();
     stopSnow();
