@@ -3,8 +3,7 @@ import type { Theme } from "..";
 import { schedule } from "../schedule";
 import baseCss from "../shared/base.css?raw";
 import { startFireworks, type RGB } from "../shared/fireworks";
-import { startSnow } from "../snow";
-import snowCss from "../snow/snow.css?raw";
+import { css as snowCss, startSnow } from "../snow";
 import css from "./new-year.css?raw";
 
 // Jewel-toned pigments that stay vivid and crisp on bright paper backgrounds.

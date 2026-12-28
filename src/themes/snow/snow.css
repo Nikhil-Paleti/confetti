@@ -1,25 +1,21 @@
-/* The most the snow piles up, and how wide each character is. */
+/* The most the snow piles up. */
 .confetti-snow,
 .confetti-signpost {
   --pile: clamp(32px, 5vw, 56px);
-  --who: clamp(50px, 7vw, 72px);
 }
 /* No box of its own, so that the snow in it can blend with the page. */
 .confetti-snow {
   display: contents;
   pointer-events: none;
 }
-/* In front of the page, so an app's panels don't hide them. */
-.confetti-snow-air,
-.confetti-snow-cast {
+/* In front of the page, so an app's panels don't hide it, and blended, so that
+   text and controls show through it. */
+.confetti-snow-air {
   position: fixed;
   inset: 0;
   z-index: 2147483647;
   overflow: hidden;
-  animation: confetti-snow-show 0.5s;
-}
-/* The snow is blended, so that text and controls show through it. */
-.confetti-snow-air {
+  animation: confetti-cast-show 0.5s;
   mix-blend-mode: multiply;
 }
 [data-theme="dark"] .confetti-snow-air {
@@ -63,10 +59,8 @@
 /* The characters: solid, and cut off where they go into the snow. */
 .confetti-snow b {
   --edge: clamp(12px, 3vw, 56px);
-  position: absolute;
   right: var(--edge);
   bottom: calc(var(--depth) * var(--pile) - 7px);
-  width: var(--who);
   transition: bottom var(--pace, 1s);
 }
 .confetti-snow b:nth-of-type(even) {
@@ -76,64 +70,21 @@
   right: auto;
   left: var(--edge);
 }
-.confetti-snow svg {
-  display: block;
-  overflow: visible;
-}
-.confetti-snow .eyes {
-  transform-box: stroke-box;
-  transform-origin: center;
-  animation: confetti-snow-blink 5s infinite;
-}
 /* The snowman holds the sign over himself and the penguin. It moves with him,
    and its stick is cut off where it goes into the snow. */
 .confetti-signpost:not(.is-dismissed) {
+  --post-right: max(8px, clamp(12px, 3vw, 56px) - 6px);
+  --ground: calc(var(--depth) * var(--pile));
   --lift: calc(1.2 * var(--who) - 7px);
-  right: max(8px, clamp(12px, 3vw, 56px) - 6px);
-  bottom: calc(var(--depth) * var(--pile) + var(--lift));
-  clip-path: inset(-100vh -100vw calc(-1 * var(--lift)));
+  --stick: calc(0.92 * var(--who));
   transition: bottom var(--pace, 1s);
-  transform-origin: calc(100% - 0.92 * var(--who)) calc(100% + var(--lift));
-  animation: none;
-}
-/* It appears with the snow. */
-.confetti-signpost .confetti-signpost-main {
-  animation: confetti-snow-show 0.5s;
-}
-.confetti-signpost .confetti-signpost-board {
-  padding: 5px 14px 6px;
-  border-radius: 8px;
-  font:
-    600 15px/20px "Google Sans Flex",
-    system-ui,
-    sans-serif;
-  box-shadow: none;
-}
-.confetti-signpost .confetti-signpost-board::before,
-.confetti-signpost .confetti-signpost-board::after {
-  content: none;
-}
-.confetti-signpost .confetti-signpost-close {
-  opacity: 1;
-  box-shadow: none;
-}
-.confetti-signpost .confetti-signpost-post {
-  position: absolute;
-  top: 100%;
-  right: calc(0.92 * var(--who) + 2px);
-  width: 6px;
-  height: calc(1.2 * var(--who) + 10px);
-  margin: 0;
-  background: var(--post-wood);
-  clip-path: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .confetti-snow i {
     display: none;
   }
   .confetti-snow *,
-  .confetti-signpost,
-  .confetti-signpost-main {
+  .confetti-signpost {
     transition: none !important;
     animation: none !important;
   }
@@ -144,23 +95,9 @@
   }
 }
 
-@keyframes confetti-snow-show {
-  from {
-    opacity: 0;
-  }
-}
 @keyframes confetti-snow-fall {
   to {
     transform: translateY(calc(100vh + 16px));
-  }
-}
-@keyframes confetti-snow-blink {
-  98% {
-    scale: 1 0.1;
-  }
-  96%,
-  100% {
-    scale: 1;
   }
 }
 @keyframes confetti-snow-sway {

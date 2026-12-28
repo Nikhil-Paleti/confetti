@@ -1,0 +1,98 @@
+/* The characters at the bottom of the window, and the sign that one of them
+   holds up. A theme puts each <b> in place, and sets for the sign:
+   --post-right  how far its board is from the right
+   --lift        how high its board is above the ground
+   --stick       how far its stick is from the board's right end */
+.confetti-cast,
+.confetti-signpost {
+  --who: clamp(50px, 7vw, 72px);
+}
+/* In front of the page, so an app's panels don't hide them. */
+.confetti-cast {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  overflow: hidden;
+  pointer-events: none;
+  animation: confetti-cast-show 0.5s;
+}
+.confetti-cast b {
+  position: absolute;
+  bottom: 0;
+  width: var(--who);
+}
+.confetti-cast svg {
+  display: block;
+  overflow: visible;
+}
+.confetti-cast .eyes {
+  transform-box: stroke-box;
+  transform-origin: center;
+  animation: confetti-cast-blink 5s infinite;
+}
+/* Nothing of the sign shows below the ground. */
+.confetti-signpost:not(.is-dismissed) {
+  bottom: calc(var(--ground, 0px) + var(--lift));
+  clip-path: inset(-100vh -100vw calc(-1 * var(--lift)));
+  transform-origin: calc(100% - var(--stick)) calc(100% + var(--lift));
+  animation: none;
+}
+/* It appears with the characters. */
+.confetti-signpost .confetti-signpost-main {
+  animation: confetti-cast-show 0.5s;
+}
+.confetti-signpost .confetti-signpost-board {
+  padding: 5px 14px 6px;
+  border-radius: 8px;
+  font:
+    600 15px/20px "Google Sans Flex",
+    system-ui,
+    sans-serif;
+  box-shadow: none;
+}
+.confetti-signpost .confetti-signpost-board::before,
+.confetti-signpost .confetti-signpost-board::after {
+  content: none;
+}
+.confetti-signpost .confetti-signpost-close {
+  opacity: 1;
+  box-shadow: none;
+}
+.confetti-signpost .confetti-signpost-post {
+  position: absolute;
+  top: 100%;
+  right: calc(var(--stick) + 2px);
+  width: 6px;
+  height: calc(var(--lift) + 17px);
+  margin: 0;
+  background: var(--post-wood);
+  clip-path: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti-cast,
+  .confetti-cast .eyes,
+  .confetti-signpost,
+  .confetti-signpost .confetti-signpost-main {
+    animation: none !important;
+  }
+}
+@media print {
+  .confetti-cast {
+    display: none;
+  }
+}
+
+@keyframes confetti-cast-show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes confetti-cast-blink {
+  98% {
+    scale: 1 0.1;
+  }
+  96%,
+  100% {
+    scale: 1;
+  }
+}

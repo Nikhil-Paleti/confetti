@@ -2,9 +2,13 @@
 // of the window.
 import type { Theme } from "..";
 import { schedule } from "../schedule";
+import castCss from "../shared/cast.css?raw";
 import { createLayer } from "../shared/mount";
 import { characters } from "./characters";
-import css from "./snow.css?raw";
+import snowCss from "./snow.css?raw";
+
+/** The styles, for this theme and those that add to it. */
+export const css = `${castCss}\n${snowCss}`;
 
 /** How deep the snow gets, 0 to 1, at 64 spots across the window: low mounds. */
 const FULL = Array.from(
@@ -121,7 +125,7 @@ function pile(layer: HTMLElement, sign: HTMLElement): () => void {
 /** Starts the snow, for this theme and those that add to it. */
 export function startSnow(sign: HTMLElement): () => void {
   const layer = createLayer("confetti-snow");
-  layer.innerHTML = `<div class="confetti-snow-air"></div><div class="confetti-snow-cast">${characters}</div>`;
+  layer.innerHTML = `<div class="confetti-snow-air"></div><div class="confetti-snow-cast confetti-cast">${characters}</div>`;
   for (let i = 0; i < innerWidth / 20; i++) {
     const flake = document.createElement("i");
     flake.style.setProperty("--x", `${Math.random() * 100}%`);
