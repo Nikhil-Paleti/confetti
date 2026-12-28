@@ -1,15 +1,7 @@
 <script lang="ts">
   import { tick } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
-  import {
-    Badge,
-    Button,
-    Icon,
-    ListGroup,
-    ListRow,
-    PageHeader,
-    Subhead,
-  } from "mica";
+  import { Badge, Button, Card, Icon, PageHeader, Subhead } from "mica";
   import { mountTheme, themes } from "../themes";
   import { allThemes } from "../themes/all";
   import { nextOccurrence } from "../themes/shared/dates";
@@ -99,33 +91,39 @@
     {/snippet}
   </PageHeader>
 
-  <ListGroup title="Themes" collapsible={false} sticky>
-    {#snippet actions()}
-      <Button variant="ghost" disabled={!picked} onclick={() => pick()}>
-        Turn off
-      </Button>
-      <Button variant="ghost" label="Previous theme" onclick={() => step(-1)}>
-        {#snippet icon()}<Icon name="chevron-left" />{/snippet}
-      </Button>
-      <Button variant="ghost" label="Next theme" onclick={() => step(1)}>
-        {#snippet icon()}<Icon name="chevron-right" />{/snippet}
-      </Button>
-    {/snippet}
-    {#each list as theme (theme.id)}
-      <ListRow
-        current={theme.id === picked}
-        onclick={() => pick(theme.id === picked ? undefined : theme.id)}
-      >
-        {theme.name}
-        {#snippet description()}{theme.when}{/snippet}
-        {#snippet end()}
-          <Badge color={theme.accent}>
-            {theme.id === today?.id ? "Today" : date.format(theme.next)}
-          </Badge>
-        {/snippet}
-      </ListRow>
-    {/each}
-  </ListGroup>
+  <section>
+    <Subhead title="Themes" class="controls">
+      {#snippet actions()}
+        <Button variant="ghost" disabled={!picked} onclick={() => pick()}>
+          Turn off
+        </Button>
+        <Button variant="ghost" label="Previous theme" onclick={() => step(-1)}>
+          {#snippet icon()}<Icon name="chevron-left" />{/snippet}
+        </Button>
+        <Button variant="ghost" label="Next theme" onclick={() => step(1)}>
+          {#snippet icon()}<Icon name="chevron-right" />{/snippet}
+        </Button>
+      {/snippet}
+    </Subhead>
+    <ul>
+      {#each list as theme (theme.id)}
+        <Card
+          element="li"
+          label={theme.name}
+          selected={theme.id === picked}
+          onclick={() => pick(theme.id === picked ? undefined : theme.id)}
+        >
+          <span class="name">{theme.name}</span>
+          <span class="when">{theme.when}</span>
+          <span class="foot">
+            <Badge size="sm" color={theme.accent}>
+              {theme.id === today?.id ? "Today" : date.format(theme.next)}
+            </Badge>
+          </span>
+        </Card>
+      {/each}
+    </ul>
+  </section>
 
   <section>
     <Subhead title="Add it to a site">
@@ -150,17 +148,46 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--mica-space-6);
-    max-width: calc(var(--mica-content-width) + 2 * var(--mica-space-4));
-    margin: 0 auto;
     /* Room for the themes, which sit along the bottom of the screen. */
-    padding: 0 var(--mica-space-4) 200px;
+    padding: 0 var(--mica-space-5) 200px;
+  }
+  @media (min-width: 900px) {
+    main {
+      padding-inline: var(--mica-space-10);
+    }
+  }
+  /* In line with the cards. */
+  main :global(.mica-page-header-bar) {
+    padding-inline: 0;
   }
   section {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--mica-space-2);
-    /* In line with the list's own text. */
-    padding: 0 var(--mica-space-4);
+  }
+  /* In reach while the cards scroll. */
+  section :global(.controls) {
+    position: sticky;
+    top: 0;
+    z-index: var(--mica-z-sticky);
+    padding-block: var(--mica-space-1);
+    background: var(--mica-surface);
+  }
+  /* As many columns as fit, as on the skills site. */
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: var(--mica-space-3);
+    padding: 0;
+  }
+  .name {
+    font: var(--mica-type-title-medium);
+  }
+  .when {
+    color: var(--mica-on-surface-variant);
+  }
+  .foot {
+    display: flex;
   }
   p code {
     white-space: nowrap;
