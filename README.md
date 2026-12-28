@@ -1,6 +1,6 @@
 # confetti
 
-Holiday themes for my websites and apps. Preview them at [nikhil-paleti.github.io/confetti](https://nikhil-paleti.github.io/confetti/).
+Holiday themes for my websites. Preview them at [nikhil-paleti.github.io/confetti](https://nikhil-paleti.github.io/confetti/).
 
 ## Use it
 
