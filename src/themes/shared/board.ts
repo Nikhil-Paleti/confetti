@@ -1,5 +1,6 @@
 import {
   clamp,
+  noise,
   rgba,
   seeded,
   shade,
@@ -11,7 +12,9 @@ import {
 
 export interface BoardOptions {
   /** Where its left edge goes. It always stays inside the window. */
-  x: number;
+  x?: number;
+  /** Where its post stands, if not under the middle of the board. */
+  stake?: number;
   /** How far the board is above the bottom of the window. */
   post?: number;
   /** In degrees. */
@@ -40,6 +43,8 @@ export interface Board {
   y: number;
   cx: number;
   cy: number;
+  /** Where its post stands. */
+  stake: number;
   close: { x: number; y: number };
   /** The board itself, to paint more on. */
   art: Surface;
@@ -123,6 +128,7 @@ export function makeBoard(
   stage: Stage,
   text: string,
   {
+    stake,
     x,
     post = 34,
     tilt = -2,
@@ -178,9 +184,10 @@ export function makeBoard(
   const angle = (tilt * Math.PI) / 180;
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
-  const left = clamp(x, 8, stage.W - w - 14);
+  const left = clamp(x ?? stake! - w / 2, 8, stage.W - w - 14);
   const top = stage.H - post - h;
   const cx = left + w / 2;
+  const at = stake ?? cx;
   const cy = top + h / 2;
   const page = (lx: number, ly: number) => ({
     x: cx + (lx - w / 2) * cos - (ly - h / 2) * sin,
@@ -194,6 +201,7 @@ export function makeBoard(
     y: top,
     cx,
     cy,
+    stake: at,
     close: page(w - 2, 2),
     art,
     page,
@@ -206,13 +214,13 @@ export function makeBoard(
     },
     draw(c, over) {
       c.fillStyle = shade(
-        c.createLinearGradient(cx - 4, 0, cx + 4, 0),
+        c.createLinearGradient(at - 4, 0, at + 4, 0),
         [0, "#9c6238"],
         [0.35, "#8a5230"],
         [1, "#5f3518"],
       );
       const end = foot ? stage.H - foot : stage.H + 2;
-      c.fillRect(cx - 3.5, cy, 7, end - cy);
+      c.fillRect(at - 3.5, cy, 7, end - cy);
       c.save();
       c.translate(cx, cy);
       c.rotate(angle);
@@ -232,4 +240,34 @@ export function makeBoard(
       c.restore();
     },
   };
+}
+
+/** A cap of snow along the top of a board this wide, for its `draw`. */
+export function snowCap(
+  stage: Stage,
+  width: number,
+): (c: CanvasRenderingContext2D, w: number, h: number) => void {
+  const cap = stage.canvas(width + 8, 16);
+  const { c } = cap;
+  const q = seeded(5);
+  c.fillStyle = shade(
+    c.createLinearGradient(0, 0, 0, 12),
+    [0, stage.dark ? "#e6eef8" : "#ffffff"],
+    [1, stage.dark ? "#a9bdd6" : "#c3d5e6"],
+  );
+  c.beginPath();
+  c.moveTo(2, 11);
+  for (let x = 2; x <= width - 14; x += 3)
+    c.lineTo(
+      x,
+      6.5 -
+        3.6 *
+          Math.sin(clamp((x - 2) / 14) * 1.57) *
+          (0.75 + 0.35 * noise(x * 0.06, 3)),
+    );
+  c.quadraticCurveTo(width - 10, 8, width - 12, 11);
+  for (let x = width - 14; x > 2; x -= 9)
+    c.quadraticCurveTo(x - 4.5, 12 + q() * 2.6, x - 9, 10.6);
+  c.fill();
+  return (c, w, h) => c.drawImage(cap.el, -w / 2, -h / 2 - 8, cap.w, cap.h);
 }

@@ -221,32 +221,6 @@
   transform: translate(-50%, 50%);
 }
 
-/* Snow season: tucked cleanly beside the Penguin with a soft snowcap on top */
-.confetti-signpost--snow {
-  --post-right: calc(clamp(12px, 3vw, 56px) + clamp(118px, 16vw, 164px));
-  --board-bg: light-dark(#fbf3e4, #222a36);
-  --board-edge: light-dark(#c49a6c, #647b99);
-  --board-ink: light-dark(#3b2514, #e8f1fb);
-  --post-wood: light-dark(#a0673a, #54667d);
-  --post-shadow: light-dark(#7a4b27, #384659);
-  --nail: light-dark(#7c522a, #94b3d8);
-}
-
-.confetti-signpost--snow.is-dismissed {
-  --post-right: clamp(18px, 3.2vw, 48px);
-}
-
-.confetti-signpost--snow .confetti-signpost-cap {
-  position: absolute;
-  left: 6px;
-  right: 6px;
-  top: -4px;
-  height: 6px;
-  border-radius: 99px 99px 6px 6px;
-  background: light-dark(#ffffff, #cbdcf8);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
-}
-
 /* Plain wood, like the snowman's arms and the drawn signs */
 .confetti-signpost--christmas,
 .confetti-signpost--diwali,
@@ -256,6 +230,7 @@
 .confetti-signpost--lunar-new-year,
 .confetti-signpost--new-year,
 .confetti-signpost--sankranti,
+.confetti-signpost--snow,
 .confetti-signpost--spring,
 .confetti-signpost--thanksgiving,
 .confetti-signpost--valentine {
@@ -272,18 +247,6 @@
 }
 
 @media (max-width: 560px) {
-  .confetti-signpost--snow {
-    left: 0;
-    right: 0;
-    width: fit-content;
-    margin-inline: auto;
-    bottom: -2px;
-  }
-  .confetti-signpost--snow.is-dismissed {
-    left: auto;
-    right: 16px;
-    margin-inline: 0;
-  }
   .confetti-signpost-board {
     font-size: 10px;
     padding: 5px 8px 6px;

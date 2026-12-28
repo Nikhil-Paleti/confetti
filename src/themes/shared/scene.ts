@@ -1,7 +1,7 @@
 // Runs a drawn theme: its two canvases, its clock, and the mouse and fingers.
 import { isDarkMode } from "./canvas";
 import { font } from "./board";
-import type { Stage, Surface } from "./draw";
+import { surface, type Stage } from "./draw";
 import { prefersReducedMotion } from "./mount";
 
 export interface Scene {
@@ -45,19 +45,6 @@ const BAR = 160;
 /** The page's own things to press. They always win over the theme. */
 const PRESSABLE =
   "a, button, input, select, textarea, label, summary, video, audio, iframe, [role=button], [contenteditable]";
-
-function size(
-  el: HTMLCanvasElement,
-  w: number,
-  h: number,
-  scale: number,
-): Surface | undefined {
-  el.width = Math.max(1, Math.ceil(w * scale));
-  el.height = Math.max(1, Math.ceil(h * scale));
-  const c = el.getContext("2d");
-  c?.scale(scale, scale);
-  return c ? { el, c, w, h } : undefined;
-}
 
 /**
  * Turns a function that makes a scene for a window into a theme's `start`.
@@ -129,8 +116,8 @@ export function startScene(
       held = false;
       // Room above the window, for when a phone's address bar slides away.
       const above = touch ? BAR : 0;
-      const air = size(airEl, W, H + above, 1);
-      const things = size(thingsEl, W, H + above, dpr);
+      const air = surface(airEl, W, H + above, 1);
+      const things = surface(thingsEl, W, H + above, dpr);
       sign.style.removeProperty("visibility");
       if (!air || !things) return;
       for (const { el } of [air, things]) {
@@ -144,7 +131,7 @@ export function startScene(
         phone: W < 600,
         dpr,
         canvas: (w, h, scale = dpr) =>
-          size(document.createElement("canvas"), w, h, scale)!,
+          surface(document.createElement("canvas"), w, h, scale)!,
       });
       paint = () => {
         for (const { c } of [air, things]) {
