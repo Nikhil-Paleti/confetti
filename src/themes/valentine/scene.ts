@@ -49,8 +49,8 @@ interface Ring {
   age: number;
 }
 
-/** How wide the page's text is taken to be. */
-const TEXT = 700;
+/** How wide the page's text is on the widest of the websites with margins. */
+const TEXT = 960;
 /** A press that is this short and moves this little pops a heart. */
 const TAP = { seconds: 0.32, pixels: 9 };
 
@@ -66,18 +66,21 @@ export function hearts(S: Stage): Scene {
   // On a phone they hang out at the sides, to leave the text free.
   const room = { w: W, h: H, out: phone ? 0.6 : 0 };
   const small = phone ? 14 : 19;
+  let left = false;
   /** Only small ones cross the text, and the others keep beside it. */
   const lane = (size: number) => {
     if (size < small && r() < 0.4) return lerp(0.1, 0.9, r()) * W;
     const side = roomy ? margin - size * 0.6 : W * (phone ? 0.05 : 0.13);
     const x =
       size * (phone ? 0.4 : 0.75) + r() * Math.max(0, side - size * 1.1);
-    return r() < 0.5 ? x : W - x;
+    // They take turns, so that both sides get the same.
+    left = !left;
+    return left ? x : W - x;
   };
   const make = (y?: number) => {
     const size = phone
       ? lerp(10, 26, r() ** 1.5)
-      : lerp(15, roomy ? 56 : 38, r() ** 1.35);
+      : lerp(15, roomy ? clamp(margin * 0.2, 38, 56) : 38, r() ** 1.35);
     const x = lane(size);
     return makeHeart({
       x,
@@ -90,7 +93,7 @@ export function hearts(S: Stage): Scene {
       lift: lerp(17, 34, r()) * (0.7 + size / 90),
     });
   };
-  const count = phone ? 12 : Math.round(clamp((W * H) / 36000, 14, 44));
+  const count = phone ? 12 : Math.round(clamp((W * H) / 40000, 14, 44));
   // From the back to the front
   const flock = Array.from({ length: count }, (_, i) =>
     make(((i + r()) / count) * (H + 60)),
@@ -267,7 +270,7 @@ export function hearts(S: Stage): Scene {
   return {
     close: sign.close,
     step,
-    pose() {},
+    pose: brush.wait,
     move(x, y, fromX, fromY) {
       mouse = { x, y };
       if (!held) return;
