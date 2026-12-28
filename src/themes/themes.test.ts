@@ -26,7 +26,7 @@ describe("celebration schedule and priority", () => {
     [2026, 12, 30, "snow"],
     [2026, 12, 31, "new-year"],
     [2027, 1, 1, "new-year"],
-    [2027, 1, 2, "new-year"],
+    [2027, 1, 2, "snow"],
     [2027, 1, 3, "snow"],
     [2027, 1, 10, "snow"],
     [2027, 1, 11, undefined],

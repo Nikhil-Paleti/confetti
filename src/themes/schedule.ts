@@ -54,8 +54,8 @@ export const DIWALI_DATES: Readonly<Record<number, readonly [number, number]>> =
   };
 
 export const schedule = {
-  /** New Year's Eve through January 2. */
-  newYear: (day: Date) => isFixedRange(day, 12, 31, 1, 2),
+  /** New Year's Eve and New Year's Day. */
+  newYear: (day: Date) => isFixedRange(day, 12, 31, 1, 1),
   /** Makar Sankranti / Pongal (Jan 14 – Jan 15). */
   sankranti: (day: Date) => isFixedRange(day, 1, 14, 1, 15),
   /** Lunar New Year's Eve through Day 3. */

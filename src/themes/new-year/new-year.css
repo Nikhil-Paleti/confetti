@@ -1,0 +1,61 @@
+/* The snowman holds the sign over himself and the penguin. Sizes are those of
+   the snow's characters. It moves with him and is cut off where the snow
+   starts, so that it goes down into the snow. */
+.confetti-signpost--new-year:not(.is-dismissed) {
+  --who: clamp(50px, 7vw, 72px);
+  --lift: calc(1.2 * var(--who) - 7px);
+  /* Below the snow, with its close button. */
+  --down: calc(100% + var(--lift) + 15px);
+  right: max(8px, clamp(12px, 3vw, 56px) - 6px);
+  bottom: calc(var(--depth) * clamp(32px, 5vw, 56px) + var(--lift));
+  clip-path: inset(-100vh -100vw calc(-1 * var(--lift)));
+  transition: bottom var(--pace, 1s);
+  animation: none;
+}
+.confetti-signpost--new-year .confetti-signpost-main {
+  position: relative;
+  transition: translate 0.5s 0.4s cubic-bezier(0.05, 0.7, 0.1, 1);
+  animation: confetti-new-year-rise 0.5s 0.4s cubic-bezier(0.05, 0.7, 0.1, 1)
+    backwards;
+}
+.confetti-signpost--new-year.down .confetti-signpost-main {
+  translate: 0 var(--down);
+  transition: translate 0.25s cubic-bezier(0.3, 0, 0.8, 0.15);
+}
+.confetti-signpost--new-year .confetti-signpost-board {
+  padding: 5px 14px 6px;
+  border-radius: 8px;
+  font:
+    600 15px/20px "Google Sans Flex",
+    system-ui,
+    sans-serif;
+  box-shadow: none;
+}
+.confetti-signpost--new-year .confetti-signpost-board::before,
+.confetti-signpost--new-year .confetti-signpost-board::after {
+  content: none;
+}
+/* The stick, down through his hand into the snow. */
+.confetti-signpost--new-year .confetti-signpost-post {
+  position: absolute;
+  top: 100%;
+  right: calc(0.92 * var(--who) + 2px);
+  width: 6px;
+  height: calc(1.2 * var(--who) + 10px);
+  margin: 0;
+  background: var(--post-wood);
+  clip-path: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti-signpost--new-year,
+  .confetti-signpost--new-year .confetti-signpost-main {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+@keyframes confetti-new-year-rise {
+  from {
+    translate: 0 var(--down);
+  }
+}

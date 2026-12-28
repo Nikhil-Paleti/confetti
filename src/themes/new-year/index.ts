@@ -1,43 +1,84 @@
+// The snow and its four animals, with the snowman holding up the greeting.
 import type { Theme } from "..";
 import { schedule } from "../schedule";
-import baseCss from "../shared/base.css?raw";
-import { startFireworks, type RGB } from "../shared/fireworks";
+import { covered } from "../shared/covered";
+import { startSnow } from "../snow";
+import snowCss from "../snow/snow.css?raw";
+import css from "./new-year.css?raw";
 
-// Jewel-toned pigments that stay vivid and crisp on bright paper backgrounds.
-const LIGHT_COLORS: readonly RGB[] = [
-  [217, 119, 6], // burnished gold
-  [225, 29, 72], // crimson rose
-  [37, 99, 235], // royal cobalt
-  [124, 58, 237], // deep violet
-  [234, 88, 12], // warm copper
-];
+/** How long the sign stands on arrival, even over text. A scroll ends it. */
+const GREETING_MS = 6000;
 
-// Luminous champagne & sparkler hues that glow vibrantly against dark backgrounds.
-const DARK_COLORS: readonly RGB[] = [
-  [254, 230, 96], // champagne gold
-  [255, 168, 76], // warm amber
-  [255, 128, 184], // luminous rose
-  [96, 210, 255], // electric sky
-  [255, 242, 198], // pearl starlight
-];
+function start(sign: HTMLElement): () => void {
+  const stop = new AbortController();
+  const { signal } = stop;
+  let greeting = true;
 
-function start(): () => void {
-  const fw = startFireworks({
-    lightColors: LIGHT_COLORS,
-    darkColors: DARK_COLORS,
-    intervalMs: 2600,
+  // After the greeting, the sign goes down into the snow while it is over text.
+  // The keyboard brings it back up, since its button is in the tab order.
+  const duck = () => {
+    const stay = greeting || sign.querySelector(":focus-visible");
+    sign.classList.toggle(
+      "down",
+      !stay && covered(sign.getBoundingClientRect()),
+    );
+  };
+  const stopSnow = startSnow((layer) => {
+    // The snowman is the first of the four.
+    const snowman = layer.querySelector("b")!;
+    for (const [name, from] of [
+      ["--depth", snowman],
+      ["--pace", layer],
+    ] as const) {
+      sign.style.setProperty(name, from.style.getPropertyValue(name));
+    }
+    duck();
   });
-  document.body.append(fw.canvas);
-  return fw.stop;
+
+  let wait: ReturnType<typeof setTimeout> | undefined;
+  const onScroll = () => {
+    greeting = false;
+    wait ??= setTimeout(() => {
+      wait = undefined;
+      duck();
+    }, 100);
+  };
+  addEventListener("scroll", onScroll, {
+    capture: true,
+    passive: true,
+    signal,
+  });
+  sign.addEventListener("focusin", duck, { signal });
+  sign.addEventListener("focusout", duck, { signal });
+
+  let greet: ReturnType<typeof setTimeout> | undefined;
+  const open = () => {
+    greet = setTimeout(() => {
+      greeting = false;
+      duck();
+    }, GREETING_MS);
+  };
+  // In a tab opened in the background, it waits for the visitor.
+  if (document.hidden) {
+    document.addEventListener("visibilitychange", open, { once: true, signal });
+  } else open();
+
+  return () => {
+    stop.abort();
+    clearTimeout(wait);
+    clearTimeout(greet);
+    stopSnow();
+    sign.classList.remove("down");
+  };
 }
 
 export const newYear: Theme = {
   id: "new-year",
   name: "New Year",
   greeting: "Happy New Year!",
-  when: "Dec 31 – Jan 2",
+  when: "Dec 31 – Jan 1",
   accent: "#eab308",
   runsOn: schedule.newYear,
-  css: baseCss,
+  css: `${snowCss}\n${css}`,
   start,
 };

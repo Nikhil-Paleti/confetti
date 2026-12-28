@@ -104,7 +104,7 @@ export const themes: ThemeEntry[] = [
     id: "new-year",
     name: "New Year",
     greeting: "Happy New Year!",
-    when: "Dec 31 – Jan 2",
+    when: "Dec 31 – Jan 1",
     accent: "#eab308",
     calendarOrder: 1,
     runsOn: schedule.newYear,
