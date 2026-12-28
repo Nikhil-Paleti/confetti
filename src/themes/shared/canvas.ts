@@ -1,7 +1,8 @@
 export type RGB = readonly [number, number, number];
 
-export function rgba(rgb: RGB, a: number): string {
-  return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
+export function rgba([r, g, b]: RGB, a = 1): string {
+  const alpha = Math.max(0, Math.min(1, a)).toFixed(3);
+  return `rgba(${r | 0},${g | 0},${b | 0},${alpha})`;
 }
 
 export function isDarkMode(): boolean {
