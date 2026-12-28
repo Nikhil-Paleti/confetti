@@ -19,7 +19,7 @@ interface Arm {
 const LEFT: Arm = { x: 18, y: 56, length: 22, side: -1 };
 const RIGHT: Arm = { x: 46, y: 56, length: 22, side: 1 };
 
-/** Where a kite flies from its string's shoulder, in widths of an animal. */
+/** How far right of the shoulder and above it a kite flies, in animal widths. */
 interface Spot {
   x: number;
   y: number;
