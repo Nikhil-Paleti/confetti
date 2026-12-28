@@ -198,15 +198,12 @@
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
 }
 
-/* New Year: rich midnight walnut & warm brass finish */
+/* New Year: plain wood, like the snowman's arms */
 .confetti-signpost--new-year {
-  --board-bg: light-dark(#242038, #1e1c2b);
-  --board-edge: light-dark(#d97706, #eab308);
-  --board-ink: #fef3c7;
-  --post-wood: light-dark(#78502a, #6b5328);
-  --post-shadow: light-dark(#4e3319, #453316);
-  --nail: #fbbf24;
-  --tilt: -1.6deg;
+  --board-bg: #a0623a;
+  --board-edge: #b97a4e;
+  --board-ink: #fff;
+  --post-wood: #8a5230;
 }
 
 /* Makar Sankranti / Pongal: warm terracotta-parchment & marigold finish */
