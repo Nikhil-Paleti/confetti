@@ -22,17 +22,12 @@ export interface Scene {
   pose(): void;
   move?(x: number, y: number, fromX: number, fromY: number): void;
   down?(x: number, y: number): void;
-  up?(): void;
   leave?(): void;
   /** Whether something to press is here, so it isn't the page's text. */
   hand?(x: number, y: number): boolean;
-  /** The mouse cursor over what `hand` finds, "pointer" without this. */
-  cursor?(x: number, y: number): string;
 }
 
 export interface SceneOptions {
-  /** A finger on what `hand` finds draws there instead of scrolling. */
-  grab?: boolean;
   /** Fonts to wait for, besides the sign's. */
   fonts?: () => Promise<unknown>;
 }
@@ -63,7 +58,7 @@ function size(
  */
 export function startScene(
   make: (stage: Stage) => Scene,
-  { grab, fonts }: SceneOptions = {},
+  { fonts }: SceneOptions = {},
 ): (sign: HTMLElement) => () => void {
   return (sign) => {
     const root = document.documentElement;
@@ -174,8 +169,7 @@ export function startScene(
       scene.move?.(x, y, at?.[0] ?? x, at?.[1] ?? y);
       at = [x, y];
       if (e.pointerType !== "mouse") return;
-      const hand = scene.hand?.(x, y);
-      root.style.cursor = hand ? (scene.cursor?.(x, y) ?? "pointer") : "";
+      root.style.cursor = scene.hand?.(x, y) ? "pointer" : "";
     };
     const onDown = (e: PointerEvent) => {
       if (!scene || e.button || isPage(e)) return;
@@ -191,7 +185,6 @@ export function startScene(
       if (!held) return;
       held = false;
       root.classList.remove("confetti-busy");
-      scene?.up?.();
       if (e.pointerType === "mouse") return;
       at = undefined;
       scene?.leave?.();
@@ -200,10 +193,6 @@ export function startScene(
       if (held) return;
       at = undefined;
       scene?.leave?.();
-    };
-    const onTouch = (e: TouchEvent) => {
-      if (isPage(e) || !scene?.hand?.(...spot(e.touches[0]!))) return;
-      e.preventDefault();
     };
 
     let wait: ReturnType<typeof setTimeout> | undefined;
@@ -235,7 +224,6 @@ export function startScene(
       addEventListener("pointerup", onUp);
       addEventListener("pointercancel", onUp);
       root.addEventListener("pointerleave", onLeave);
-      if (grab) addEventListener("touchstart", onTouch, { passive: false });
     };
     void ready();
 
@@ -251,7 +239,6 @@ export function startScene(
       removeEventListener("pointerup", onUp);
       removeEventListener("pointercancel", onUp);
       root.removeEventListener("pointerleave", onLeave);
-      removeEventListener("touchstart", onTouch);
       root.style.removeProperty("cursor");
       root.classList.remove("confetti-busy");
       sign.classList.remove("is-drawn");

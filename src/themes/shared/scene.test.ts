@@ -40,7 +40,6 @@ beforeEach(() => {
     pose: vi.fn(),
     move: vi.fn(),
     down: vi.fn(),
-    up: vi.fn(),
     leave: vi.fn(),
     hand: (x) => x < 100,
   };
@@ -102,7 +101,6 @@ it("takes presses on the page, but not on its links and buttons", async () => {
   const root = document.documentElement;
   expect(root.classList.contains("confetti-busy")).toBe(true);
   mouse("pointerup", 50, 60);
-  expect(scene.up).toHaveBeenCalledTimes(1);
   expect(root.classList.contains("confetti-busy")).toBe(false);
 });
 
