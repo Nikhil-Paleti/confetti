@@ -1,20 +1,27 @@
-/* In front of the page, so an app's panels don't hide it, but blended so that
-   text and controls show through. */
+/* No box of its own, so that the snow in it can blend with the page. */
 .confetti-snow {
   --pile: clamp(32px, 5vw, 56px);
+  display: contents;
+  pointer-events: none;
+}
+/* In front of the page, so an app's panels don't hide them. */
+.confetti-snow-air,
+.confetti-snow-cast {
   position: fixed;
   inset: 0;
   z-index: 2147483647;
-  mix-blend-mode: multiply;
   overflow: hidden;
-  pointer-events: none;
   animation: confetti-snow-show 0.5s;
 }
-[data-theme="dark"] .confetti-snow {
+/* The snow is blended, so that text and controls show through it. */
+.confetti-snow-air {
+  mix-blend-mode: multiply;
+}
+[data-theme="dark"] .confetti-snow-air {
   mix-blend-mode: screen;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .confetti-snow {
+  :root:not([data-theme="light"]) .confetti-snow-air {
     mix-blend-mode: screen;
   }
 }
@@ -34,7 +41,7 @@
     confetti-snow-sway 4s var(--start) ease-in-out infinite alternate;
 }
 /* The pile: a cool white in every accent. */
-.confetti-snow div {
+.confetti-snow-pile {
   position: absolute;
   inset: auto 0 0;
   height: var(--pile);
@@ -43,9 +50,12 @@
       light-dark(#edf4f8, #232c2f)
     )
     bottom / 100% calc(var(--deepest) * 100%) no-repeat;
+}
+.confetti-snow-pile,
+.confetti-snow-cast {
   transition: clip-path var(--pace, 1s);
 }
-/* The characters, behind the pile's front. "down" is into the snow. */
+/* The characters: solid, and cut off where they go into the snow. */
 .confetti-snow b {
   --edge: clamp(12px, 3vw, 56px);
   position: absolute;
