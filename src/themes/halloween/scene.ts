@@ -12,6 +12,7 @@ import {
   type Stage,
 } from "../shared/draw";
 import type { Scene } from "../shared/scene";
+import { drawBat } from "./bat";
 
 /** Speeds are in pixels a step. */
 interface Bat {
@@ -19,11 +20,15 @@ interface Bat {
   y: number;
   vx: number;
   vy: number;
+  /** Pixels to one length of its body. Its wings reach over four and a half. */
   size: number;
-  /** Where its wings are in a flap, in radians, and how far they go a step. */
-  wing: number;
+  /** Where it is in a flap, from 0 to 1, and how far it gets in a step. */
+  beat: number;
   flap: number;
   phase: number;
+  /** Which way it is turned, and how far above or below you it is. */
+  yaw: number;
+  tilt: number;
   home: Home;
 }
 
@@ -103,7 +108,11 @@ export function bats(S: Stage): Scene {
   });
   // Down both sides, and across the window under the text
   const sides = { top: H * 0.18, bottom: H * 0.86, across: false };
-  const left: Home = { ...sides, left: 18, right: Math.max(90, W * 0.11) };
+  const left: Home = {
+    ...sides,
+    left: phone ? 18 : 50,
+    right: Math.max(90, W * 0.11),
+  };
   const right: Home = { ...sides, left: W - left.right, right: W - left.left };
   const low: Home = {
     left: -Infinity,
@@ -119,25 +128,30 @@ export function bats(S: Stage): Scene {
     vx: number,
     vy: number,
     size: number,
+    tilt: number,
   ): Bat => ({
     x: W * x,
     y: H * y,
     vx,
     vy,
-    size,
-    wing: r() * TAU,
-    flap: 0.24 + r() * 0.07,
+    size: phone ? Math.max(7, size * 0.44) : size,
+    beat: r(),
+    // The big ones are slower
+    flap: lerp(0.05, 0.034, size / 29) + r() * 0.004,
     phase: r() * TAU,
+    yaw: vx > 0 ? 0.5 : Math.PI - 0.5,
+    tilt,
     home,
   });
   const flock = [
-    bat(left, 0.06, 0.34, 0.6, 0.4, 13),
-    bat(left, 0.09, 0.56, -0.4, -0.5, 11),
-    bat(right, 0.91, 0.38, -0.5, 0.45, 13.5),
-    bat(right, 0.94, 0.62, 0.35, -0.4, 10.5),
-    bat(low, 0.22, 0.91, 1.25, -0.1, 12),
-    bat(low, 0.5, 0.93, -1.1, 0.08, 11.5),
-    bat(low, 0.74, 0.89, -1.3, -0.06, 12.5),
+    // The small ones are far away, so they come first
+    bat(low, 0.74, 0.89, -1.3, -0.06, 13, -0.5),
+    bat(left, 0.09, 0.56, -0.4, -0.5, 15, 0.45),
+    bat(low, 0.22, 0.91, 1.25, -0.1, 15, 0.45),
+    bat(right, 0.94, 0.62, 0.35, -0.4, 16, -0.9),
+    bat(low, 0.5, 0.93, -1.1, 0.08, 19, -0.5),
+    bat(left, 0.06, 0.34, 0.6, 0.4, 24, -0.55),
+    bat(right, 0.91, 0.38, -0.5, 0.45, 29, -0.4),
   ];
 
   const looks = [0, 1, 2, 3].map((n) =>
@@ -215,10 +229,13 @@ export function bats(S: Stage): Scene {
     b.vy *= slow;
     b.x += b.vx;
     b.y += b.vy;
-    b.wing += b.flap;
+    b.beat = (b.beat + b.flap) % 1;
+    // It turns by way of facing you, and is never quite side on
+    b.yaw += (Math.acos(clamp(b.vx / 1.4, -0.88, 0.88)) - b.yaw) * 0.06;
     if (!home.across) return;
-    if (b.x > W + 32) b.x = -28;
-    if (b.x < -32) b.x = W + 28;
+    const out = b.size * 2.5;
+    if (b.x > W + out) b.x = -out;
+    else if (b.x < -out) b.x = W + out;
   };
 
   const drift = (p: Puff) => {
@@ -257,35 +274,12 @@ export function bats(S: Stage): Scene {
   };
 
   const draw = (c: CanvasRenderingContext2D, b: Bat) => {
-    const s = b.size;
-    const wing = Math.sin(b.wing);
-    const tip = -0.95 * wing;
-    const mid = -0.45 * wing - 0.47;
     c.save();
-    c.translate(b.x, b.y);
+    // The body hangs a little lower as the wings come up
+    c.translate(b.x, b.y + Math.cos(b.beat * TAU) * b.size * 0.12);
     // Leans the way it climbs or dives, and turns through level
     c.rotate(clamp(b.vy * 0.18, -0.55, 0.55) * clamp(b.vx * 3, -1, 1));
-    c.scale(s, s);
-    c.beginPath();
-    c.moveTo(0, -0.18);
-    // Ear, wing and its three points on the right, and back on the left
-    c.lineTo(0.18, -0.42);
-    c.lineTo(0.26, -0.16);
-    c.quadraticCurveTo(0.85, mid, 1.52, tip);
-    c.quadraticCurveTo(1.08, tip * 0.25 + 0.32, 0.9, 0.28);
-    c.quadraticCurveTo(0.62, 0.12, 0.42, 0.32);
-    c.quadraticCurveTo(0.2, 0.16, 0, 0.38);
-    c.quadraticCurveTo(-0.2, 0.16, -0.42, 0.32);
-    c.quadraticCurveTo(-0.62, 0.12, -0.9, 0.28);
-    c.quadraticCurveTo(-1.08, tip * 0.25 + 0.32, -1.52, tip);
-    c.quadraticCurveTo(-0.85, mid, -0.26, -0.16);
-    c.lineTo(-0.18, -0.42);
-    c.closePath();
-    c.fillStyle = dark ? "rgba(34,24,48,.94)" : "rgba(36,22,46,.9)";
-    c.strokeStyle = dark ? "rgba(251,146,60,.78)" : "rgba(249,115,22,.25)";
-    c.lineWidth = (dark ? 1.15 : 0.7) / s;
-    c.fill();
-    c.stroke();
+    drawBat(c, b.size, b, dark);
     c.restore();
   };
 
