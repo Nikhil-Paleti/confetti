@@ -1,22 +1,26 @@
-// Diwali. A string of small red firecrackers lies on the floor. Light its fuse
-// and they go off one after another, low down, and leave red paper behind.
+// Diwali. A long string of red firecrackers lies across the floor. It burns
+// from its fuse, or both ways from a click, and its light turns the smoke gold.
+// The last cracker sends up gold shells, and then a new string rolls in.
 import { makeBoard } from "../shared/board";
 import {
   TAU,
   clamp,
-  lerp,
-  smooth,
-  mix,
-  seeded,
   hash2,
-  noise,
+  lerp,
   makeGlow,
-  shade,
+  mix,
+  noise,
   rgba,
+  seeded,
+  smooth,
   type RGB,
   type Stage,
 } from "../shared/draw";
 import type { Scene } from "../shared/scene";
+import { smoke } from "../shared/smoke";
+import { KINDS, makeCrackers } from "./cracker";
+import { makePaper } from "./paper";
+import { makeShells, type Shell } from "./shells";
 
 /** One cracker of the string. */
 interface Cracker {
@@ -28,240 +32,191 @@ interface Cracker {
   rot: number;
   /** How long it looks from here. */
   k: number;
-  art: number;
+  kind: number;
+  lift: number;
   /** How high it has jumped, and how far it has turned. */
   hop: number;
   vh: number;
   tilt: number;
   vt: number;
-  lift: number;
   /** Until it goes off. */
   whole: boolean;
 }
 
-/** A scrap of red paper. */
-interface Scrap {
-  x: number;
-  y: number;
-  /** How near it lands. */
-  z: number;
-  vx: number;
-  vy: number;
-  w: number;
-  h: number;
-  a: number;
-  va: number;
-  /** How far it has turned over in the air, or how flat it lies. */
-  f: number;
-  vf: number;
-  flat: number;
-  c: RGB;
-  curl: number;
-  down: boolean;
-  /** Above 0 when it is fading, and gone at 1. */
-  fade: number;
+/** Where the string burns, and which way that goes. */
+interface Front {
+  next: number;
+  step: 1 | -1;
+  /** Seconds until the next bang. */
+  due: number;
+  /** Its light, from 0 to 1. It follows the bangs slowly, so it can't flash. */
+  heat: number;
+  at?: { x: number; y: number };
 }
 
-/** A spark, a puff of smoke or a scorch mark, `l` seconds old. */
+/** A cracker that is thrown up and goes off in the air. */
+interface Thrown {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  rot: number;
+  vr: number;
+  kind: number;
+  left: number;
+}
+
+/** A spark, a star of light or a puff of smoke, `age` seconds old. */
 interface Spark {
   x: number;
   y: number;
   vx: number;
   vy: number;
-  l: number;
-  T: number;
-  w: number;
+  age: number;
+  life: number;
+}
+interface Star {
+  x: number;
+  y: number;
+  /** From 0 to 1. */
+  age: number;
+  size: number;
+  turn: number;
 }
 interface Puff {
   x: number;
   y: number;
-  vx: number;
-  vy: number;
   r: number;
-  l: number;
-  T: number;
-  k: number;
+  grow: number;
+  rise: number;
+  drift: number;
+  turn: number;
+  spin: number;
+  look: HTMLCanvasElement[];
+  age: number;
+  life: number;
+  /** How much gold light is in it. */
+  lit: number;
 }
-interface Scorch {
-  x: number;
-  y: number;
-  r: number;
-  l: number;
-  /** Below 1 when it is fading. */
-  left: number;
-  fading: boolean;
-}
+
+/** Sparks, from hot to cold. */
+const HOT_LIGHT: readonly RGB[] = [
+  [255, 186, 40],
+  [246, 144, 16],
+  [222, 90, 10],
+  [150, 44, 16],
+];
+const HOT_DARK: readonly RGB[] = [
+  [255, 252, 230],
+  [255, 218, 120],
+  [255, 146, 44],
+  [190, 60, 20],
+];
+/** The width in the middle that is most likely full of text. */
+const TEXT = 700;
 
 export function crackers(S: Stage): Scene {
   const { W, H, dark, phone } = S;
   const mid = W < 1000;
   const r = seeded(1029);
   const glow = makeGlow(S);
-  const K = phone ? 0.84 : mid ? 0.95 : 1.22;
-  const side = mid ? W * 0.36 : (W - 660) / 2;
-  const FLOOR = H - (phone ? 15 : 25);
-  const SQ = 0.66;
-  const X1 = W - (phone ? 10 : mid ? 14 : 26);
-  const GAP = 6.1 * K;
-  const X0 = phone
-    ? 190
-    : mid
-      ? W - 215
-      : Math.max(W - side + 98, X1 - GAP * 64);
+  const K = phone ? 0.84 : mid ? 0.95 : clamp(W / 1440, 1.1, 1.36) * 1.05;
+  const cracker = makeCrackers(S, K);
+  const CL = cracker.length;
+  const CT = cracker.thick;
+
+  // The floor is low under the text, and comes up on both sides of it
+  const sideways = (x: number) =>
+    smooth(TEXT * 0.4, TEXT * 0.5 + W * 0.16, Math.abs(x - W / 2));
+  const LOW = H - (phone ? 13 : 17);
+  const RISE = phone ? 0 : mid ? 12 : 30;
+  const floor = (x: number) => LOW - RISE * sideways(x);
+  const X0 = phone ? 44 : 74;
+  const X1 = W - (phone ? 8 : 22);
+  const GAP = 5.4 * K;
   const N = Math.floor((X1 - X0) / GAP);
-  // One cracker: a rolled red tube with a gold band at each end and an open
-  // clay mouth
-  const CL = 25 * K;
-  const CT = 7.6 * K;
-  const PAD = 5;
-  const art = [0, 1, 2, 3, 4, 5].map((n) => {
-    const s = S.canvas(CL + PAD * 2, CT + PAD * 2, 4);
-    const c = s.c;
-    const q = seeded(n + 5);
-    const m = n % 3;
-    c.translate(PAD, PAD);
-    const [red, deep] = [
-      ["#d8182f", "#8e0a1c"],
-      ["#e02a24", "#97110f"],
-      ["#cf1440", "#840a28"],
-    ][m] as [string, string];
-    c.fillStyle = shade(
-      c.createLinearGradient(0, 0, 0, CT),
-      [0, deep],
-      [0.2, red],
-      [0.33, dark ? "#f0776e" : "#ff9a90"],
-      [0.46, red],
-      [0.72, deep],
-      [1, dark ? "#3c050e" : "#64081a"],
-    );
-    c.beginPath();
-    c.roundRect(0, 0, CL, CT, 1.7);
-    c.fill();
-    c.save();
-    c.clip();
-    for (let i = 0; i < 40; i++) {
-      c.fillStyle = q() < 0.5 ? "rgba(255,220,200,.1)" : "rgba(60,0,10,.12)";
-      c.fillRect(q() * CL, q() * CT, 1 + q() * 5, 0.35);
-    }
-    c.strokeStyle = "rgba(70,0,12,.38)";
-    c.lineWidth = 0.4;
-    c.beginPath();
-    c.moveTo(0, CT * (0.56 + q() * 0.14));
-    c.lineTo(CL, CT * (0.6 + q() * 0.12));
-    c.stroke();
-    c.fillStyle = shade(
-      c.createLinearGradient(0, 0, 0, CT),
-      [0, "#8a5312"],
-      [0.18, "#e0a33a"],
-      [0.32, "#fff3bc"],
-      [0.5, "#e0a33a"],
-      [0.78, "#96601a"],
-      [1, "#5f3408"],
-    );
-    const w = 3 * K;
-    const bend = CT * 0.12;
-    for (const x of [2.2 * K, CL - 5.6 * K]) {
-      c.beginPath();
-      c.moveTo(x, 0);
-      c.quadraticCurveTo(x + bend, CT / 2, x, CT);
-      c.lineTo(x + w, CT);
-      c.quadraticCurveTo(x + w + bend, CT / 2, x + w, 0);
-      c.fill();
-    }
-    c.restore();
-    c.fillStyle = dark ? "#b48e66" : "#cfa97e";
-    c.beginPath();
-    c.ellipse(CL - 0.3, CT / 2, 1.7 * K, CT / 2 - 0.3, 0, 0, TAU);
-    c.fill();
-    c.strokeStyle = deep;
-    c.lineWidth = 0.6;
-    c.stroke();
-    c.fillStyle = "#3f2213";
-    c.beginPath();
-    c.ellipse(CL - 0.1, CT / 2, 0.8 * K, CT / 4.4, 0, 0, TAU);
-    c.fill();
-    return s;
-  });
-  // How one lies: a direction on the floor, seen from low down
-  const lie = (deg: number, len = 1) => {
-    const a = (deg * Math.PI) / 180;
-    const x = Math.cos(a);
-    const y = Math.sin(a) * SQ;
-    return { rot: Math.atan2(-y, x), k: Math.hypot(x, y) * len };
-  };
-  const spineY = (u: number) =>
-    FLOOR -
-    8 * K +
-    Math.sin(u * 7.1 + 1) * 2.6 * K +
-    Math.sin(u * 2.7) * 2.2 * K;
+  const spine = (x: number) =>
+    floor(x) +
+    (Math.sin((x * 0.0126) / K + 1) * 5 + Math.sin((x * 0.0221) / K) * 3) *
+      (phone ? 0.5 : lerp(0.35, 1, sideways(x)));
+
   const lay = (): Cracker[] =>
     Array.from({ length: N }, (_, i) => {
-      const back = i % 2 === 0;
       const x = X0 + (i + 0.5) * GAP;
+      const back = i % 2 === 0;
+      // A direction on the floor, seen from low down. Flatter where it is low
+      const out = lerp(phone ? 34 : 27, 37, sideways(x)) + r() * 22;
+      const way = (spine(x - 4) - spine(x + 4)) / 8 / 0.5;
+      const a = Math.atan(way) + ((back ? -1 : 1) * out * Math.PI) / 180;
+      const down = Math.sin(a) * 0.66;
       return {
         i,
         x,
-        y: spineY(i / N),
+        y: spine(x),
         back,
-        ...lie((back ? -1 : 1) * (37 + r() * 24), 0.92 + r() * 0.16),
-        art: (r() * art.length) | 0,
+        rot: Math.atan2(-down, Math.cos(a)),
+        k: Math.hypot(Math.cos(a), down) * (0.92 + r() * 0.16),
+        kind: (r() * KINDS) | 0,
+        lift: r() * 2.4 * K,
         hop: 0,
         vh: 0,
         tilt: 0,
         vt: 0,
-        lift: r() * 2.4 * K,
         whole: true,
       };
     });
-  let string = lay();
-  let state: "wait" | "fuse" | "burst" | "calm" = "wait";
-  let clock = 0;
-  // Seconds until it lights itself
-  let wait = 5;
-  let burn = 0;
-  let next = 0;
-  let due = 0;
-  let calm = 0;
-  // 1 when a new string comes down, and 0 once it lies there
-  let drop = 0;
-  const sparks: Spark[] = [];
-  const smoke: Puff[] = [];
-  const pops: { x: number; y: number; l: number; s: number; a: number }[] = [];
-  const scraps: Scrap[] = [];
-  const ash: Scorch[] = [];
-  const FL = 46 * K;
-  const fuseAt = (u: number) => {
-    const x = X0 - 2 - u * FL;
-    const y =
-      spineY(0) +
-      Math.sin(u * 4.6) * 5.5 * K +
-      u * 3 * K -
-      Math.max(0, u - 0.72) * 22 * K;
-    return [x, y] as const;
-  };
+  const FUSE = (phone ? 30 : 48) * K;
+  const fuseAt = (u: number) =>
+    [
+      X0 - 1 - u * FUSE,
+      spine(X0) +
+        Math.sin(u * 4.6) * 5.5 * K +
+        u * 2 * K -
+        Math.max(0, u - 0.7) * 24 * K,
+    ] as const;
+
   const sign = makeBoard(S, "Happy Diwali!", {
-    x: phone ? 14 : mid ? W - 430 : W - side * 0.36 - 60,
-    post: phone ? 30 : mid ? 44 : 84,
+    x: phone ? 14 : mid ? W - 190 : W - (W - 660) * 0.18 - 74,
+    post: phone ? 46 : mid ? 70 : 92,
     tilt: -2,
     board: [122, 24, 74],
     edge: [232, 176, 64],
     ink: "#ffe7ae",
   });
-  const HOT: RGB[] = dark
-    ? [
-        [255, 252, 230],
-        [255, 218, 120],
-        [255, 146, 44],
-        [190, 60, 20],
-      ]
-    : [
-        [255, 186, 40],
-        [246, 144, 16],
-        [222, 90, 10],
-        [150, 44, 16],
-      ];
-  const spit = (x: number, y: number, v: number, T: number, up = 0.4) => {
-    if (sparks.length > 420) return;
+  const paper = makePaper(S, K, (x) => floor(x) + 7, r);
+  const shells = makeShells(S, glow);
+  // Each curl as it is, and with the light of the crackers in it
+  const looks = [3, 21, 38].map((seed) =>
+    dark
+      ? smoke(S, seed, [112, 101, 98], [255, 150, 40])
+      : smoke(S, seed, [168, 156, 150], [255, 172, 52]),
+  );
+  const HOT = dark ? HOT_DARK : HOT_LIGHT;
+  /** Seconds from one bang to the next: all of it takes about six. */
+  const PACE = clamp(5.6 / N, 0.016, 0.06);
+
+  let string = lay();
+  let state: "wait" | "burn" | "quiet" | "roll" = "wait";
+  let clock = 0;
+  // Seconds until it lights itself
+  let wait = 4.5;
+  // How much of the fuse has burned, or undefined when it doesn't burn
+  let fuse: number | undefined;
+  let quiet = 0;
+  // How far a new string has rolled out, and how many crackers lie there
+  let roll = 0;
+  let laid = N;
+  let glint = 1;
+  let fronts: Front[] = [];
+  let plan: { due: number; go(): void }[] = [];
+  let thrown: Thrown[] = [];
+  let sparks: Spark[] = [];
+  let puffs: Puff[] = [];
+  let pops: Star[] = [];
+  let glints: Star[] = [];
+
+  const spit = (x: number, y: number, v: number, life: number, up = 0.4) => {
+    if (sparks.length > 460) return;
     const a = r() * TAU;
     const k = v * (0.3 + r() * 0.8);
     sparks.push({
@@ -269,479 +224,506 @@ export function crackers(S: Stage): Scene {
       y,
       vx: Math.cos(a) * k,
       vy: Math.sin(a) * k * 0.8 - v * up,
-      l: 0,
-      T: T * (0.5 + r() * 0.9),
-      w: 0.7 + r() * 0.8,
+      age: 0,
+      life: life * (0.5 + r() * 0.9),
     });
   };
   const puff = (x: number, y: number, k: number) => {
-    if (smoke.length < 36)
-      smoke.push({
-        x,
-        y,
-        vx: (r() - 0.6) * 22,
-        vy: -9 - r() * 15,
-        r: 10 * k,
-        l: 0,
-        T: 1.8 + r() * 1.8,
-        k,
-      });
+    if (puffs.length > (phone ? 34 : 72)) return;
+    puffs.push({
+      x: x + (r() - 0.5) * 30,
+      y: y + 6,
+      r: lerp(26, 44, r()) * k,
+      grow: lerp(58, 100, r()) * k,
+      rise: lerp(44, 112, r()) * (phone ? 0.75 : 1),
+      drift: lerp(6, 34, r()),
+      turn: r() * TAU,
+      spin: (r() - 0.5) * 0.5,
+      look: looks[(r() * 3) | 0]!,
+      age: 0,
+      life: lerp(4.2, 7, r()),
+      lit: 0.5,
+    });
   };
-  const tear = (x: number, y: number, n: number, pow: number) => {
-    for (let i = 0; i < n; i++) {
-      const a = -Math.PI * (0.08 + r() * 0.84);
-      const v = (80 + r() ** 1.5 * 190) * pow * K;
-      scraps.push({
-        x: x + (r() - 0.5) * 10,
-        y,
-        z: (r() - 0.45) * 15 * K,
-        vx: Math.cos(a) * v * 0.72,
-        vy: Math.sin(a) * v,
-        w: (2.4 + r() * 5) * K,
-        h: (1.8 + r() * 2.8) * K,
-        a: r() * TAU,
-        va: (r() - 0.5) * 22,
-        f: r() * TAU,
-        vf: (r() - 0.5) * 24,
-        flat: 0,
-        c:
-          r() < 0.86
-            ? mix([188, 12, 36], [238, 44, 46], r())
-            : r() < 0.6
-              ? [236, 176, 64]
-              : [246, 226, 200],
-        curl: r(),
-        down: false,
-        fade: 0,
+  const bang = (x: number, y: number, size = 1) => {
+    pops.push({
+      x,
+      y,
+      age: 0,
+      size: (0.8 + r() * 0.6) * K * size,
+      turn: r() * TAU,
+    });
+    for (let i = 0; i < 9 * size; i++) spit(x, y, 230 * K * size, 0.26);
+    paper.tear(x, y, Math.round((phone ? 4 : 5) * size), 0.9 + 0.2 * size);
+    if (r() < 0.36 || size > 1) puff(x, y, size > 1 ? 1.25 : 1);
+  };
+  const goOff = (p: Cracker, last: boolean) => {
+    p.whole = false;
+    const size = last ? 1.7 : 1;
+    if (!last && r() < 0.17) {
+      thrown.push({
+        x: p.x,
+        y: p.y - 6,
+        vx: (r() - 0.5) * 230,
+        vy: -(210 + r() * 190) * K,
+        rot: p.rot,
+        vr: (r() - 0.5) * 30,
+        kind: p.kind,
+        left: 0.22 + r() * 0.34,
       });
+      return;
+    }
+    const L = CL * p.k * 0.55;
+    const x = p.x - Math.cos(p.rot) * L;
+    bang(x, p.y - Math.sin(p.rot) * L - p.hop - 3 * K, size);
+    paper.shake(x);
+    // The ones beside it jump
+    for (let i = Math.max(0, p.i - 9); i < Math.min(N, p.i + 10); i++) {
+      const q = string[i]!;
+      if (!q.whole) continue;
+      const f = (1 - Math.abs(i - p.i) / 10) * size;
+      q.vh += f * (24 + r() * 60) * K;
+      q.vt += (r() - 0.5) * f * 6;
     }
   };
-  const bang = (p: Cracker, big = 1) => {
-    const a = p.rot;
-    const L = CL * p.k * 0.55;
-    const x = p.x - Math.cos(a) * L;
-    const y = p.y - Math.sin(a) * L - p.hop - 3 * K;
-    p.whole = false;
-    pops.push({ x, y, l: 0, s: (0.8 + r() * 0.5) * K * big, a: r() * TAU });
-    for (let i = 0; i < 13 * big; i++) spit(x, y, 210 * K * big, 0.24);
-    if (r() < 0.5 || big > 1) puff(x, y, big);
-    tear(x, y, Math.round((phone ? 5 : 7) * big), 0.85 + 0.2 * big);
-    ash.push({
-      x: x + (r() - 0.5) * 5,
-      y: Math.min(H - 3, p.y + 5 * K),
-      r: (6 + r() * 7) * K * big,
-      l: 0,
-      left: 1,
-      fading: false,
-    });
-    for (const q of string)
-      if (q.whole && q !== p) {
-        const d = Math.abs(q.x - p.x);
-        if (d < 62 * K) {
-          const f = (1 - d / (62 * K)) * big;
-          q.vh += f * (30 + r() * 62) * K;
-          q.vt += (r() - 0.5) * f * 5;
-        }
-      }
-    for (const s of scraps)
-      if (s.down) {
-        const dx = s.x - x;
-        const d = Math.hypot(dx, (s.y - y) * 2);
-        if (d < 46 * K && r() < 0.6) {
-          s.down = false;
-          s.vx = (dx / (d + 4)) * 90;
-          s.vy = -40 - r() * 90;
-          s.va = (r() - 0.5) * 16;
-          s.vf = (r() - 0.5) * 18;
-        }
-      }
+
+  /** Shells from `from`, beside the text first and one above it. */
+  const finale = (from: number) => {
+    const left = from < W / 2;
+    const near = (u: number) => W * (left ? u : 1 - u);
+    const show: [number, number, number, number, Shell][] = phone
+      ? [
+          [0.1, from, near(0.27), 0.3, "willow"],
+          [0.7, near(0.64), near(0.76), 0.46, "palm"],
+          [1.4, W / 2, W / 2, 0.24, "willow"],
+        ]
+      : [
+          [0.1, from, near(0.14), 0.33, "willow"],
+          [0.55, near(0.78), near(0.87), 0.42, "palm"],
+          [1.5, W / 2, W / 2, 0.36, "willow"],
+          [1.6, near(0.93), near(0.86), 0.27, "willow"],
+          [1.95, near(0.2), near(0.13), 0.5, "palm"],
+        ];
+    plan = show.map(([due, x0, x, y, shell]) => ({
+      due,
+      go: () => shells.launch(x0, x, y * H, shell),
+    }));
+  };
+
+  /** Lights the fuse, or the string itself both ways from here. */
+  const light = (i?: number) => {
+    if (state !== "wait") return;
+    state = "burn";
+    if (i === undefined) fuse = 0;
+    else
+      fronts = [
+        { next: i, step: -1, due: 0.05, heat: 0 },
+        { next: i + 1, step: 1, due: 0.1, heat: 0 },
+      ];
   };
   const over = (x: number, y: number) =>
-    x > X0 - FL - 14 && x < X1 + CL * 0.7 && y > FLOOR - 40 * K;
-  const light = () => {
-    if (state !== "wait") return;
-    state = "fuse";
-    burn = 0;
+    x > X0 - FUSE - 12 && x < X1 + 12 && y > spine(x) - 24 * K;
+
+  const burnOn = (dt: number) => {
+    if (fuse !== undefined) {
+      fuse += dt / 1.5;
+      const [x, y] = fuseAt(1 - Math.min(1, fuse));
+      for (let i = 0; i < 3; i++) spit(x, y, 100 * K, 0.2, 0.25);
+      if (r() < 0.06) puff(x, y, 0.5);
+      if (fuse >= 1) {
+        fuse = undefined;
+        fronts = [{ next: 0, step: 1, due: 0, heat: 0 }];
+      }
+    }
+    for (const f of fronts) {
+      f.due -= dt;
+      f.heat = Math.max(0, f.heat - dt * 1.5);
+      while (f.due < 0 && string[f.next]) {
+        const p = string[f.next]!;
+        f.next += f.step;
+        const last = !string.some((q) => q.whole && q !== p);
+        goOff(p, last);
+        f.at = { x: p.x, y: p.y };
+        f.heat = Math.min(1, f.heat + 0.3);
+        if (last) {
+          finale(p.x);
+          state = "quiet";
+          quiet = 0;
+        }
+        // In fits and starts: some at once, and then a stop
+        const kind = r();
+        f.due +=
+          PACE *
+          (kind < 0.1 ? 3.6 + r() * 3 : kind < 0.4 ? 0.1 : 0.4 + r() * 1.1);
+      }
+    }
+    fronts = fronts.filter((f) => string[f.next] || f.heat > 0);
   };
+
+  const rollOut = (dt: number) => {
+    roll += dt / (phone ? 2.4 : 3.6);
+    const to = smooth(0, 1, roll) * N;
+    while (laid < to && laid < N) {
+      const p = string[laid++]!;
+      p.hop = 3 * K;
+      p.vh = 20 * K;
+      p.vt = (r() - 0.5) * 6;
+    }
+    paper.sweep(X0 + laid * GAP);
+    if (roll < 1.12) return;
+    state = "wait";
+    wait = 45 + r() * 25;
+    paper.swept();
+  };
+
+  /** A glint on one of the gold bands, now and then. */
+  const shine = () => {
+    glint = 0.25 + r() * 0.5;
+    const p = string[(r() * N) | 0]!;
+    const L = CL * p.k * (r() < 0.5 ? 0.15 : 0.84);
+    glints.push({
+      x: p.x - Math.cos(p.rot) * L,
+      y: p.y - p.lift - Math.sin(p.rot) * L - 1.4 * K,
+      age: 0,
+      size: 0.7 + r() * 0.6,
+      turn: 0,
+    });
+  };
+
+  const drawSmoke = (air: CanvasRenderingContext2D, p: Puff) => {
+    const u = p.age / p.life;
+    const size = p.r + p.grow * u ** 0.7;
+    const alpha = smooth(0, 0.1, u) * smooth(1, 0.35, u);
+    air.save();
+    air.translate(p.x, p.y - p.rise * (1 - (1 - u) ** 1.8));
+    air.scale(1.3, 0.85);
+    air.rotate(p.turn);
+    const stamp = (n: number, a: number) => {
+      air.globalAlpha = alpha * a;
+      air.drawImage(p.look[n]!, -size, -size, size * 2, size * 2);
+    };
+    stamp(0, (dark ? 0.62 : 0.5) * (1 - p.lit * 0.6));
+    if (p.lit > 0.03) stamp(1, p.lit * (dark ? 0.92 : 0.9));
+    air.restore();
+  };
+
+  const drawString = (c: CanvasRenderingContext2D) => {
+    const there = string.filter((p) => p.whole && p.i < laid);
+    const at = (p: Cracker, x: number, y: number, rot: number) => {
+      c.save();
+      c.translate(x, y);
+      c.rotate(rot);
+      c.scale(-p.k, 1);
+    };
+    for (const p of there) {
+      at(p, p.x + 1.5 + p.hop * 0.2, p.y + CT * 0.45, p.rot);
+      cracker.shadow(c);
+      c.restore();
+    }
+    const row = (back: boolean) => {
+      for (const p of there) {
+        if (p.back !== back) continue;
+        at(p, p.x, p.y - p.hop - p.lift, p.rot + p.tilt);
+        cracker.tube(c, p.kind);
+        c.restore();
+      }
+    };
+    const braid = (width: number, color: string, dy: number) => {
+      c.strokeStyle = color;
+      c.lineWidth = width;
+      c.lineCap = c.lineJoin = "round";
+      c.beginPath();
+      let before = -2;
+      for (const p of there) {
+        const y = p.y - 1.6 * K - p.hop * 0.8 + dy;
+        c[p.i === before + 1 ? "lineTo" : "moveTo"](p.x, y);
+        before = p.i;
+      }
+      c.stroke();
+    };
+    row(true);
+    braid(3 * K, dark ? "#3f2f20" : "#5f4526", 0.6);
+    braid(2 * K, dark ? "#8b6a44" : "#94703f", 0);
+    braid(0.7 * K, dark ? "#c9a874" : "#d0ac72", -0.4 * K);
+    row(false);
+  };
+
+  const drawFuse = (
+    c: CanvasRenderingContext2D,
+    air: CanvasRenderingContext2D,
+  ) => {
+    const end = 1 - Math.min(1, fuse ?? 0);
+    const line = (width: number, color: string, dy: number) => {
+      c.strokeStyle = color;
+      c.lineWidth = width;
+      c.lineCap = "round";
+      c.beginPath();
+      for (let i = 0; i <= 26; i++) {
+        const [x, y] = fuseAt((i / 26) * end);
+        c[i ? "lineTo" : "moveTo"](x, y + dy);
+      }
+      c.stroke();
+    };
+    line(3 * K, dark ? "rgba(0,0,0,.45)" : "rgba(70,30,20,.18)", 3);
+    line(2.2 * K, dark ? "#54422e" : "#6b5232", 0.5);
+    line(1.5 * K, dark ? "#bca47c" : "#b3956a", 0);
+    c.strokeStyle = dark ? "rgba(60,40,24,.8)" : "rgba(96,70,44,.8)";
+    c.lineWidth = 0.7;
+    c.beginPath();
+    for (let u = 0; u < end; u += 0.05) {
+      const [x, y] = fuseAt(u);
+      c.moveTo(x - 0.8, y - 0.9);
+      c.lineTo(x + 0.8, y + 0.9);
+    }
+    c.stroke();
+    if (fuse === undefined) return;
+    const [x, y] = fuseAt(end);
+    glow(c, x, y, 15 * K, dark ? [255, 206, 110] : [255, 176, 50], 0.95);
+    const alpha = 0.5 + 0.12 * noise(clock * 6, 1);
+    glow(air, x, y, 60 * K, dark ? [255, 146, 52] : [255, 214, 140], alpha);
+    c.fillStyle = "#fffbe8";
+    c.beginPath();
+    c.arc(x, y, 1.7 * K, 0, TAU);
+    c.fill();
+  };
+
+  /** The rest of the new string, wound up and seen from its side. */
+  const drawRoll = (c: CanvasRenderingContext2D) => {
+    const x = X0 + laid * GAP;
+    const y = spine(x);
+    const R = Math.sqrt(1 - laid / N) * (phone ? 24 : 36) + 4;
+    const d = CT * 0.98;
+    const turned = (x - X0) / Math.max(12, R);
+    const n = Math.min(110, Math.floor((Math.PI * R * R) / (d * d * 0.94)));
+    c.save();
+    c.translate(x + 2, y + 3);
+    c.scale(1, 0.22);
+    glow(c, 0, 0, R * 1.5, dark ? [0, 0, 0] : [80, 26, 20], dark ? 0.7 : 0.34);
+    c.restore();
+    for (let i = n; i--;) {
+      const q = Math.sqrt((i + 0.5) / n) * (R - d * 0.4);
+      const a = (q / (d * 0.92)) * TAU + turned;
+      cracker.end(c, i, x + Math.cos(a) * q, y - R + 4 * K + Math.sin(a) * q);
+    }
+  };
+
+  const drawSparks = (c: CanvasRenderingContext2D) => {
+    c.lineCap = "round";
+    c.lineWidth = 1.15;
+    // Sorted by heat, so that each color is one stroke
+    for (let b = 0; b < 8; b++) {
+      const u = (b + 0.5) / 8;
+      const n = Math.min(2, (u * 3) | 0);
+      const color = mix(HOT[n]!, HOT[n + 1]!, u * 3 - n);
+      c.strokeStyle = rgba(color, (1 - u) ** 0.7);
+      c.beginPath();
+      for (const p of sparks) {
+        if (((p.age / p.life) * 8) >> 0 !== b) continue;
+        c.moveTo(p.x, p.y);
+        c.lineTo(p.x - p.vx * 0.022, p.y - p.vy * 0.022);
+      }
+      c.stroke();
+    }
+  };
+  const drawPop = (c: CanvasRenderingContext2D, p: Star) => {
+    const k = 1 - p.age;
+    const size = p.size * (0.7 + p.age * 0.7);
+    glow(c, p.x, p.y, 30 * size, dark ? [255, 232, 160] : [255, 182, 52], k);
+    c.fillStyle = dark ? `rgba(255,252,232,${k})` : `rgba(255,240,186,${k})`;
+    c.beginPath();
+    for (let i = 0; i < 22; i++) {
+      const a = p.turn + (i / 22) * TAU;
+      const e = i % 2 ? 3.6 : 9 + 9 * hash2(i, (p.turn * 99) | 0);
+      c.lineTo(p.x + Math.cos(a) * e * size, p.y + Math.sin(a) * e * size);
+    }
+    c.closePath();
+    c.fill();
+    if (dark) return;
+    c.strokeStyle = `rgba(244,140,16,${k})`;
+    c.lineWidth = 1;
+    c.stroke();
+  };
+  const drawGlint = (c: CanvasRenderingContext2D, p: Star) => {
+    const k = Math.sin(p.age * Math.PI);
+    const size = 6.5 * p.size * k * K;
+    glow(c, p.x, p.y, size * 1.3, [255, 226, 140], k * 0.8);
+    c.fillStyle = "#fffdf0";
+    c.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const e = i % 2 ? size * 0.13 : size;
+      const a = (i * TAU) / 8;
+      c.lineTo(p.x + Math.cos(a) * e, p.y + Math.sin(a) * e);
+    }
+    c.fill();
+  };
+
   return {
     close: sign.close,
     hand: (x, y) => state === "wait" && over(x, y),
     step(dt) {
       clock += dt;
       if (state === "wait") {
-        drop = Math.max(0, drop - dt * 2.4);
         if ((wait -= dt) < 0) light();
+        if ((glint -= dt) < 0) shine();
       }
-      if (state === "fuse") {
-        burn += dt / 1.7;
-        const [x, y] = fuseAt(1 - Math.min(1, burn));
-        for (let i = 0; i < 3; i++) spit(x, y, 95 * K, 0.2, 0.25);
-        if (r() < 0.12) puff(x, y - 3, 0.4);
-        if (burn >= 1) {
-          state = "burst";
-          next = 0;
-          due = 0.05;
-        }
-      }
-      if (state === "burst" && (due -= dt) < 0) {
-        const last = next >= N - 1;
-        bang(string[next]!, last ? 1.7 : 1);
-        next++;
-        due = 0.035 + r() ** 2.2 * 0.2;
-        if (next >= N) {
-          state = "calm";
-          calm = 0;
-        }
-      }
-      if (state === "calm" && (calm += dt) > 13) {
+      if (fuse !== undefined || fronts.length) burnOn(dt);
+      plan = plan.filter((p) => {
+        if ((p.due -= dt) > 0) return true;
+        p.go();
+        return false;
+      });
+      if (state === "quiet" && (quiet += dt) > 9) {
+        state = "roll";
+        roll = 0;
+        laid = 0;
         string = lay();
-        drop = 1;
-        state = "wait";
-        wait = 40 + r() * 25;
-        for (const s of scraps) s.fade = 0.001;
-        for (const s of ash) s.fading = true;
       }
-      for (const p of string)
-        if (p.whole) {
-          p.vh -= 620 * dt;
-          p.hop += p.vh * dt;
-          if (p.hop < 0) {
-            p.hop = 0;
-            p.vh = p.vh < -70 ? p.vh * -0.3 : 0;
-          }
-          p.vt += (-p.tilt * 160 - p.vt * 9) * dt;
-          p.tilt += p.vt * dt;
+      if (state === "roll") rollOut(dt);
+
+      for (const p of string) {
+        if (!p.whole || !(p.hop || p.vh || p.tilt || p.vt)) continue;
+        p.vh -= 620 * dt;
+        p.hop += p.vh * dt;
+        if (p.hop < 0) {
+          p.hop = 0;
+          p.vh = p.vh < -70 ? p.vh * -0.3 : 0;
         }
-      for (let i = sparks.length; i--;) {
-        const p = sparks[i]!;
-        p.l += dt;
-        if (p.l > p.T) {
-          sparks[i] = sparks[sparks.length - 1]!;
-          sparks.pop();
-          continue;
-        }
+        p.vt += (-p.tilt * 160 - p.vt * 9) * dt;
+        p.tilt += p.vt * dt;
+        if (!p.hop && Math.abs(p.tilt) < 0.002 && Math.abs(p.vt) < 0.02)
+          p.tilt = p.vt = 0;
+      }
+      thrown = thrown.filter((p) => {
+        p.vy += 620 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+        spit(p.x, p.y, 40, 0.16, 0);
+        if ((p.left -= dt) > 0) return true;
+        bang(p.x, p.y, 1.1);
+        return false;
+      });
+      sparks = sparks.filter((p) => {
         p.vy += 420 * dt;
         p.vx *= 0.96;
         p.vy *= 0.97;
         p.x += p.vx * dt;
         p.y += p.vy * dt;
-        if (p.y > FLOOR + 8) {
-          p.y = FLOOR + 8;
+        if (p.y > floor(p.x) + 14) {
+          p.y = floor(p.x) + 14;
           p.vy *= -0.4;
         }
-      }
-      for (let i = smoke.length; i--;) {
-        const p = smoke[i]!;
-        p.l += dt;
-        p.x += (p.vx + (noise(p.y * 0.02, clock * 0.5) - 0.5) * 24) * dt;
-        p.y += p.vy * dt;
-        p.vx *= 0.99;
-        p.r += 11 * p.k * dt;
-        if (p.l > p.T) smoke.splice(i, 1);
-      }
-      for (let i = pops.length; i--;)
-        if ((pops[i]!.l += dt * 9) > 1) pops.splice(i, 1);
-      for (let i = ash.length; i--;) {
-        const p = ash[i]!;
-        p.l += dt;
-        if (p.fading && (p.left -= dt * 0.7) <= 0.01) ash.splice(i, 1);
-      }
-      for (let i = scraps.length; i--;) {
-        const p = scraps[i]!;
-        if (p.fade && (p.fade += dt * 0.6) > 1) {
-          scraps.splice(i, 1);
-          continue;
-        }
-        if (p.down) continue;
-        const flap = Math.abs(Math.cos(p.f));
-        p.vy += 520 * dt;
-        const top = 46 + (1 - flap) * 120;
-        if (p.vy > top) p.vy = lerp(p.vy, top, 0.14);
-        p.vx *= 0.975;
-        p.vy *= 0.995;
-        p.x += (p.vx + Math.sin(p.f) * 26) * dt;
-        p.y += p.vy * dt;
-        p.a += p.va * dt;
-        p.f += p.vf * dt;
-        p.va *= 0.99;
-        const g = FLOOR + 1 + p.z;
-        if (p.y > g && p.vy > 0) {
-          p.y = Math.min(g, H - 2);
-          p.down = true;
-          p.flat = 0.35 + r() * 0.4;
-          p.a = p.a % TAU;
-        }
-      }
-      if (scraps.length > (phone ? 260 : 520))
-        scraps.splice(0, scraps.length - (phone ? 260 : 520));
+        return (p.age += dt) < p.life;
+      });
+      puffs = puffs.filter((p) => {
+        p.x += p.drift * dt;
+        p.turn += p.spin * dt;
+        const high = (p.rise * p.age) / p.life;
+        let light = shells.lightAt(p.x);
+        for (const f of fronts)
+          if (f.at)
+            light +=
+              f.heat *
+              1.25 *
+              Math.exp(-(((p.x - f.at.x) / 150) ** 2) - (high / 150) ** 2);
+        light = Math.min(1, light);
+        p.lit += (light - p.lit) * (light > p.lit ? 0.16 : 0.022);
+        return (p.age += dt) < p.life;
+      });
+      pops = pops.filter((p) => (p.age += dt * 8) < 1);
+      glints = glints.filter((p) => (p.age += dt * 1.5) < 1);
+      paper.step(dt);
+      shells.step(dt, (x, y) => spit(x, y, 26, 0.3, 0));
     },
-    move(x, y, px, py) {
-      const vx = x - px;
-      const sp = Math.hypot(vx, y - py);
-      if (y < FLOOR - 46 || sp < 2) return;
-      for (const s of scraps)
-        if (s.down && !s.fade) {
-          const d = Math.hypot(s.x - x, (s.y - y) * 1.4);
-          if (d < 42 && r() < 0.5) {
-            const k = 1 - d / 42;
-            s.down = false;
-            s.vx = clamp(vx * 14, -240, 240) * k;
-            s.vy = -(20 + r() * 90) * k * Math.min(1, sp / 12);
-            s.va = (r() - 0.5) * 12;
-            s.vf = (r() - 0.5) * 14;
-          }
-        }
+    move(x, y, fromX, fromY) {
+      const speed = Math.hypot(x - fromX, y - fromY);
+      if (y < floor(x) - 40 || speed < 2) return;
+      paper.brush(x, y, x - fromX, speed);
+      if (state !== "wait") return;
+      // It rustles under the mouse
+      for (const p of string) {
+        const near = 1 - Math.abs(p.x - 8 - x) / 20;
+        if (near < 0 || p.hop > 1) continue;
+        p.vh += near * 34 * Math.min(1, speed / 10);
+        p.vt += (r() - 0.5) * 3;
+      }
     },
     down(x, y) {
-      if (over(x, y)) light();
+      if (!over(x, y)) return;
+      const i = Math.round((x + CL * 0.3 - X0) / GAP);
+      light(x < X0 ? undefined : clamp(i, 0, N - 1));
     },
-    // It never goes off by itself for visitors who prefer reduced motion.
-    pose() {
-      tear(lerp(X0, X1, 0.5), FLOOR - 20, 16, 1);
-      for (let i = 0; i < 160; i++) this.step(1 / 60, 0);
-    },
+    // It lies there and never goes off for visitors who prefer reduced motion.
+    pose() {},
     draw(c, air) {
-      // Scorch marks, then what lies behind
-      for (const p of ash)
-        glow(
-          c,
-          p.x,
-          p.y,
-          p.r * 1.9,
-          dark ? [8, 6, 10] : [96, 78, 74],
-          (dark ? 0.4 : 0.1) * p.left * Math.min(1, p.l * 3),
+      // Warm light that stays along the floor
+      const high = phone ? 110 : 170;
+      const warm = air.createLinearGradient(0, H - high, 0, H);
+      for (let i = 0; i <= 6; i++)
+        warm.addColorStop(
+          i / 6,
+          rgba(
+            dark ? [120, 58, 20] : [255, 214, 142],
+            (i / 6) ** 1.8 * (dark ? 0.34 : 0.5),
+          ),
         );
-      sign.draw(c);
-      const above = state === "wait" ? drop : 0;
-      const al = 1 - above * above;
-      const up = above * above * 34;
-      for (const p of pops) {
-        glow(
-          air,
-          p.x,
-          p.y,
-          105 * p.s,
-          dark ? [255, 158, 62] : [255, 216, 140],
-          (1 - p.l) * (dark ? 0.55 : 0.6),
-        );
-        c.save();
-        c.translate(p.x, FLOOR + 3);
-        c.scale(1, 0.26);
-        glow(
-          c,
-          0,
-          0,
-          90 * p.s,
-          dark ? [255, 160, 70] : [255, 196, 96],
-          (1 - p.l) * 0.5,
-        );
-        c.restore();
-      }
-      const scrap = (p: Scrap) => {
-        const k = p.down ? p.flat : Math.cos(p.f);
-        const s = Math.abs(k) * 0.9 + 0.1;
-        const tone = p.down ? 0.86 + p.curl * 0.14 : 0.72 + 0.28 * Math.abs(k);
-        const col: RGB = mix([10, 0, 8], p.c, tone * (dark ? 0.8 : 1));
-        c.save();
-        if (p.fade) c.globalAlpha = clamp(1 - p.fade);
-        c.translate(p.x, p.y);
-        if (p.down) {
-          c.fillStyle = dark ? "rgba(0,0,0,.4)" : "rgba(70,20,20,.22)";
-          c.save();
-          c.scale(1, 0.55);
-          c.rotate(p.a);
-          c.fillRect(-p.w / 2 + 0.6, -p.h / 2 + 1.8, p.w, p.h);
-          c.fillStyle = rgba(col);
-          c.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-          c.fillStyle = rgba(mix(col, [255, 220, 210], 0.34));
-          c.fillRect(-p.w / 2, -p.h / 2, p.w * (0.16 + p.curl * 0.24), p.h);
-          c.restore();
-        } else {
-          c.rotate(p.a);
-          c.scale(1, s);
-          c.fillStyle = rgba(k > 0 ? col : mix(col, [240, 190, 180], 0.4));
-          c.beginPath();
-          c.moveTo(-p.w / 2, -p.h / 2);
-          c.quadraticCurveTo(0, -p.h / 2 - p.curl * 2.4, p.w / 2, -p.h / 2);
-          c.lineTo(p.w / 2, p.h / 2);
-          c.quadraticCurveTo(0, p.h / 2 - p.curl * 2.4, -p.w / 2, p.h / 2);
-          c.fill();
-        }
-        c.restore();
-      };
-      for (const p of scraps) if (p.down && p.z < -1) scrap(p);
-      // The string: the far row, the braid, then the near row
-      c.save();
-      c.globalAlpha = al;
-      c.translate(0, -up);
-      const live = string.filter((p) => p.whole);
-      const one = (p: Cracker) => {
-        const s = art[p.art]!;
-        const y = p.y - p.hop - p.lift;
-        c.save();
-        c.globalAlpha = al;
-        c.fillStyle = dark ? "rgba(0,0,0,.5)" : "rgba(70,26,24,.2)";
-        for (const e of [0, 2.2]) {
-          c.save();
-          c.translate(p.x + 1.5 + p.hop * 0.2, p.y + CT * 0.5 + up);
-          c.rotate(p.rot);
-          c.scale(-1, 1);
-          c.beginPath();
-          c.roundRect(
-            -e,
-            -CT * 0.3 - e * 0.3,
-            CL * p.k + e * 2,
-            CT * 0.72 + e * 0.6,
-            CT * 0.34,
-          );
-          c.fill();
-          c.restore();
-        }
-        c.translate(p.x, y);
-        c.rotate(p.rot + p.tilt);
-        c.scale(-p.k, 1);
-        c.drawImage(s.el, -PAD, -CT / 2 - PAD, s.w, s.h);
-        c.restore();
-      };
-      if (live.length) {
-        for (const p of live) if (p.back) one(p);
-        const i0 = live[0]!.i;
-        const cord = (w: number, col: string, o: number) => {
-          c.strokeStyle = col;
-          c.lineWidth = w;
-          c.lineCap = "round";
-          c.beginPath();
-          for (let i = i0; i <= N; i++) {
-            const p = string[Math.min(i, N - 1)]!;
-            const y = spineY(i / N) - 1.6 * K - p.hop * 0.8 + o;
-            c[i > i0 ? "lineTo" : "moveTo"](X0 + i * GAP, y);
-          }
-          c.stroke();
-        };
-        cord(3 * K, dark ? "#3f2f20" : "#5f4526", 0.6);
-        cord(2 * K, dark ? "#8b6a44" : "#94703f", 0);
-        cord(0.7 * K, dark ? "#c9a874" : "#d0ac72", -0.4 * K);
-        for (const p of live) if (!p.back) one(p);
-      }
-      // The fuse
-      if (state === "wait" || state === "fuse") {
-        const end = state === "fuse" ? 1 - Math.min(1, burn) : 1;
-        for (const [w, col, o] of [
-          [3 * K, dark ? "rgba(0,0,0,.45)" : "rgba(70,30,20,.18)", 3],
-          [2.2 * K, dark ? "#54422e" : "#6b5232", 0.5],
-          [1.5 * K, dark ? "#bca47c" : "#b3956a", 0],
-        ] as const) {
-          c.strokeStyle = col;
-          c.lineWidth = w;
-          c.lineCap = "round";
-          c.beginPath();
-          for (let i = 0; i <= 26; i++) {
-            const [x, y] = fuseAt((i / 26) * end);
-            c[i ? "lineTo" : "moveTo"](x, y + o);
-          }
-          c.stroke();
-        }
-        c.strokeStyle = dark ? "rgba(60,40,24,.8)" : "rgba(96,70,44,.8)";
-        c.lineWidth = 0.7;
-        for (let u = 0; u < end; u += 0.05) {
-          const [x, y] = fuseAt(u);
-          c.beginPath();
-          c.moveTo(x - 0.8, y - 0.9);
-          c.lineTo(x + 0.8, y + 0.9);
-          c.stroke();
-        }
-        if (state === "fuse") {
-          const [x, y] = fuseAt(end);
-          c.strokeStyle = dark ? "rgba(120,112,108,.35)" : "rgba(70,60,58,.32)";
-          c.lineWidth = 1.3;
-          c.beginPath();
-          for (let i = 0; i <= 14; i++) {
-            const [fx, fy] = fuseAt(lerp(end, 1, i / 14));
-            c[i ? "lineTo" : "moveTo"](fx, fy + 2.4);
-          }
-          c.stroke();
-          glow(c, x, y, 15 * K, dark ? [255, 206, 110] : [255, 176, 50], 0.95);
+      air.fillStyle = warm;
+      air.fillRect(0, H - high, W, high);
+      for (const { at, heat } of fronts)
+        if (at)
           glow(
             air,
-            x,
-            y,
-            54 * K,
-            dark ? [255, 146, 52] : [255, 214, 140],
-            0.5 + 0.2 * noise(clock * 20, 1),
+            at.x,
+            at.y - 8,
+            (phone ? 100 : 150) * (0.8 + heat * 0.4),
+            dark ? [255, 158, 62] : [255, 206, 118],
+            heat * (dark ? 0.62 : 0.8),
           );
-          c.fillStyle = "#fffbe8";
-          c.beginPath();
-          c.arc(x, y, 1.7 * K, 0, TAU);
-          c.fill();
-        }
+      shells.light(air);
+      for (const p of puffs) drawSmoke(air, p);
+
+      paper.behind(c);
+      sign.draw(c);
+      for (const { at, heat } of fronts) {
+        if (!at) continue;
+        c.save();
+        c.translate(at.x, at.y + 11);
+        c.scale(1, 0.2);
+        glow(
+          c,
+          0,
+          0,
+          130 * K,
+          dark ? [255, 160, 70] : [255, 186, 84],
+          heat * 0.5,
+        );
+        c.restore();
       }
-      c.restore();
-      for (const p of scraps) if (p.down && p.z >= -1) scrap(p);
-      for (const p of scraps) if (!p.down) scrap(p);
+      drawString(c);
+      if (laid && string[0]!.whole) drawFuse(c, air);
+      if (laid < N) drawRoll(c);
+      paper.before(c);
+      for (const p of thrown) {
+        c.save();
+        c.translate(p.x, p.y);
+        c.rotate(p.rot);
+        c.translate(-CL / 2, 0);
+        cracker.tube(c, p.kind);
+        c.restore();
+      }
+      for (const p of glints) drawGlint(c, p);
+      c.globalCompositeOperation = dark ? "lighter" : "source-over";
+      drawSparks(c);
+      for (const p of pops) drawPop(c, p);
+      shells.draw(c);
+      c.globalCompositeOperation = "source-over";
+      // The words on the sign stay in front
       c.save();
       c.beginPath();
       c.rect(sign.x - 14, sign.y - 22, sign.w + 34, sign.h + 30);
       c.clip();
       sign.draw(c);
       c.restore();
-      for (const p of smoke) {
-        const u = p.l / p.T;
-        glow(
-          c,
-          p.x,
-          p.y,
-          p.r * 1.8,
-          dark ? [150, 146, 160] : [128, 122, 138],
-          smooth(0, 0.12, u) * (1 - u) ** 1.3 * (dark ? 0.2 : 0.26),
-        );
-      }
-      c.lineCap = "round";
-      c.globalCompositeOperation = dark ? "lighter" : "source-over";
-      for (const p of sparks) {
-        const u = p.l / p.T;
-        const q = u * 3;
-        const n = Math.min(2, q | 0);
-        c.strokeStyle = rgba(mix(HOT[n]!, HOT[n + 1]!, q - n), (1 - u) ** 0.7);
-        c.lineWidth = p.w;
-        c.beginPath();
-        c.moveTo(p.x, p.y);
-        c.lineTo(p.x - p.vx * 0.022, p.y - p.vy * 0.022);
-        c.stroke();
-      }
-      for (const p of pops) {
-        const k = 1 - p.l;
-        glow(
-          c,
-          p.x,
-          p.y,
-          30 * p.s * (0.7 + p.l * 0.6),
-          dark ? [255, 232, 160] : [255, 182, 52],
-          k,
-        );
-        c.fillStyle = dark
-          ? `rgba(255,252,232,${k})`
-          : `rgba(255,240,186,${k})`;
-        c.beginPath();
-        for (let i = 0; i < 22; i++) {
-          const q = p.a + (i / 22) * TAU;
-          const e =
-            (i % 2 ? 3.6 : 9 + 9 * hash2(i, (p.a * 99) | 0)) *
-            p.s *
-            (0.7 + p.l * 0.7);
-          c[i ? "lineTo" : "moveTo"](
-            p.x + Math.cos(q) * e,
-            p.y + Math.sin(q) * e,
-          );
-        }
-        c.closePath();
-        c.fill();
-        if (!dark) {
-          c.strokeStyle = `rgba(244,140,16,${k})`;
-          c.lineWidth = 1;
-          c.stroke();
-        }
-      }
-      c.globalCompositeOperation = "source-over";
     },
   };
 }
