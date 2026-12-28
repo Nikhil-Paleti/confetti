@@ -34,11 +34,6 @@ export interface Scene {
   holds?(x: number, y: number): boolean;
 }
 
-export interface SceneOptions {
-  /** Fonts to wait for, besides the sign's. */
-  fonts?: () => Promise<unknown>;
-}
-
 const STEP = 1 / 60;
 /** What a phone's address bar can add to the height of the window. */
 const BAR = 160;
@@ -52,7 +47,6 @@ const PRESSABLE =
  */
 export function startScene(
   make: (stage: Stage) => Scene,
-  { fonts }: SceneOptions = {},
 ): (sign: HTMLElement) => () => void {
   return (sign) => {
     const root = document.documentElement;
@@ -210,10 +204,7 @@ export function startScene(
     const colors = new MutationObserver(buildSoon);
     let stopped = false;
     const ready = async () => {
-      await Promise.allSettled([
-        document.fonts?.load(font(600, 15)),
-        fonts?.(),
-      ]);
+      await Promise.allSettled([document.fonts?.load(font(600, 15))]);
       if (stopped) return;
       build();
       addEventListener("resize", onResize);

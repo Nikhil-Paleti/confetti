@@ -12,8 +12,8 @@ const make = vi.fn((s: Stage) => {
   stage = s;
   return scene;
 });
-const start = async (options?: Parameters<typeof startScene>[1]) => {
-  stop = startScene(make, options)(sign);
+const start = async () => {
+  stop = startScene(make)(sign);
   await vi.advanceTimersByTimeAsync(0);
 };
 const resize = async (width: number, height: number) => {
